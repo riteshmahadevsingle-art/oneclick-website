@@ -12,10 +12,15 @@
     'Event Shoot': '🎉'
   };
 
+  const MONTHS = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
   const TIER_META = [
-    { key: 'silver', label: '🥈 Silver Package', css: 'tier-silver', btnClass: 'btn-ghost' },
-    { key: 'gold', label: '🥇 Gold Package', css: 'tier-gold', btnClass: 'btn-outline-gold' },
-    { key: 'diamond', label: '💎 Diamond Package', css: 'tier-diamond', btnClass: 'btn-gold' }
+    { key: 'silver', label: '🥈 Silver Package', badge: '5% Half-Adv Off', css: 'tier-silver', btnClass: 'btn-ghost' },
+    { key: 'gold', label: '🥇 Gold Package', badge: 'Most Chosen • 7% Off', css: 'tier-gold', btnClass: 'btn-outline-gold' },
+    { key: 'diamond', label: '💎 Diamond Package', badge: 'VIP Royal • 8% Off', css: 'tier-diamond', btnClass: 'btn-gold' }
   ];
 
   const state = {
@@ -122,10 +127,33 @@
     }
   }
 
-  function waLink(number, text) {
+  function fullPhoneDigits(number) {
     const digits = String(number || '8840886358').replace(/\D/g, '');
-    const full = digits.length === 10 ? `91${digits}` : digits;
-    return `https://wa.me/${full}?text=${encodeURIComponent(text || '')}`;
+    return digits.length === 10 ? `91${digits}` : digits;
+  }
+
+  // Direct WhatsApp URL (opens WhatsApp app directly on mobile without wa.me Chrome intermediate)
+  function waLink(number, text) {
+    const full = fullPhoneDigits(number);
+    const encoded = encodeURIComponent(text || '');
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    return isMobile
+      ? `whatsapp://send?phone=${full}&text=${encoded}`
+      : `https://api.whatsapp.com/send?phone=${full}&text=${encoded}`;
+  }
+
+  function attachDirectWaHandlers() {
+    document.querySelectorAll('.direct-wa-link').forEach((anchor) => {
+      if (anchor._waBound) return;
+      anchor._waBound = true;
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href') || '';
+        if (href.startsWith('whatsapp://')) {
+          e.preventDefault();
+          window.location.href = href;
+        }
+      });
+    });
   }
 
   function telLink(number) {
@@ -153,13 +181,49 @@
     }
   }
 
+  function checkEarlyBirdOffer() {
+    const mon = $('inqMonth').value;
+    const yr = Number($('inqYear').value);
+    if (!mon || !yr) {
+      $('earlyBirdAlert').classList.add('hidden');
+      return false;
+    }
+    const mIdx = MONTHS.indexOf(mon);
+    const day = Number($('inqDay').value) || 15;
+    const target = new Date(yr, mIdx, day);
+    const now = new Date();
+    const diffDays = (target - now) / (1000 * 60 * 60 * 24);
+    const eligible = diffDays >= 85;
+    $('earlyBirdAlert').classList.toggle('hidden', !eligible);
+    return eligible;
+  }
+
+  // Subtle 3D tilt effect on desktop cards
+  function init3DCards() {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    document.querySelectorAll('.card-3d, .tier-card, .workflow-card').forEach((card) => {
+      if (card._tiltBound) return;
+      card._tiltBound = true;
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${(x * 4).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  // New Order: 1. Kaam -> 2. Date -> 3. Budget -> 4. Kaha Hai
   function goToWizardStep(step) {
     state.wizardStep = step;
     const labels = {
       1: 'Step 1 of 4 • Kya Karwana Hai?',
-      2: 'Step 2 of 4 • Program Kaha Hai?',
-      3: 'Step 3 of 4 • Date (Month & Year)',
-      4: 'Step 4 of 4 • Aapka Budget & Submit'
+      2: 'Step 2 of 4 • Date (Month & Year)',
+      3: 'Step 3 of 4 • Aapka Budget Kya Hai?',
+      4: 'Step 4 of 4 • Kaha Hai & Submit'
     };
     $('wizardStepLabel').textContent = labels[step] || labels[1];
 
@@ -194,9 +258,11 @@
 
   function updateWizardSummary() {
     const svcs = getSelectedServicesList();
-    const loc = $('inqLocation').value.trim() || 'Location pending';
     const dt = getFormattedEventDate() || 'Date pending';
-    $('wizardSummaryStrip').textContent = `${svcs.join(', ') || 'Select Service'} • ${loc} • ${dt}`;
+    const bdg = $('inqBudget').value.trim() || 'Budget pending';
+    const early = checkEarlyBirdOffer() ? ' • Flat 5% Early-Bird' : '';
+    const adv = $('halfAdvanceOpt').checked ? ' • 5%–8% Half-Advance Off' : '';
+    $('wizardSummaryStrip').textContent = `${svcs.join(', ') || 'Select Work'} • ${dt} • ${bdg}${early}${adv}`;
   }
 
   async function loadBootstrap() {
@@ -212,19 +278,21 @@
     $('heroWaLink').href = waLink(wa, 'Namaste Oneclick.com! Maine aapki website dekhi, shoot book karna hai.');
     $('footerWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe WhatsApp par baat karni hai.');
     $('stickyWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe shoot ke baare me baat karni hai.');
+    attachDirectWaHandlers();
 
     initMetaPixel(state.settings.metaPixelId);
     renderWorkflow();
     renderServices();
     renderServiceCheckboxes();
     renderPortfolio();
+    init3DCards();
   }
 
   function renderWorkflow() {
     $('workflowGrid').innerHTML = state.workflow
       .map(
         (w) => `
-      <article class="workflow-card">
+      <article class="workflow-card card-3d">
         <div class="workflow-step">${escapeHtml(w.step)}</div>
         <h3>${escapeHtml(w.title)}</h3>
         <div class="workflow-sub">${escapeHtml(w.subtitle)}</div>
@@ -259,17 +327,19 @@
                 .map((tier) => {
                   const items = pkgs[tier.key] || svc.highlights || [];
                   const tierTitle = tier.key.charAt(0).toUpperCase() + tier.key.slice(1);
-                  const selectionLabel = `${svc.name} (${tierTitle})`;
                   return `
-                    <div class="tier-card ${tier.css}">
+                    <div class="tier-card ${tier.css} card-3d">
                       <div>
-                        <span class="tier-badge">${tier.label}</span>
+                        <div class="tier-head-row">
+                          <span class="tier-badge">${tier.label}</span>
+                          <span class="tier-popular-tag">${tier.badge}</span>
+                        </div>
                         <ul class="tier-list">
                           ${items.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
                         </ul>
                       </div>
-                      <button type="button" class="btn ${tier.btnClass} btn-block select-service-btn" data-service="${escapeHtml(svc.name)}" data-tier="${escapeHtml(tierTitle)}" data-label="${escapeHtml(selectionLabel)}">
-                        Select ${escapeHtml(tierTitle)} &rarr;
+                      <button type="button" class="btn ${tier.btnClass} btn-block select-service-btn" data-service="${escapeHtml(svc.name)}" data-tier="${escapeHtml(tierTitle)}">
+                        Select ${escapeHtml(tierTitle)} &amp; Claim Offer &rarr;
                       </button>
                     </div>
                   `;
@@ -287,15 +357,15 @@
         const tierName = btn.getAttribute('data-tier');
         state.selectedServices.add(svcName);
         renderServiceCheckboxes();
-        if (!$('inqBudget').value.trim()) {
-          $('inqBudget').value = `${tierName} Package`;
-        }
+        $('inqBudget').value = `${tierName} Package`;
         goToWizardStep(1);
         trackMetaEvent('ViewContent', { content_name: `${svcName} - ${tierName}` });
         $('top').scrollIntoView({ behavior: 'smooth' });
-        showToast(`${svcName} (${tierName} Package) select ho gaya!`);
+        showToast(`${svcName} (${tierName}) select ho gaya! Ab Date aur Budget confirm karein.`);
       });
     });
+
+    init3DCards();
   }
 
   function renderServiceCheckboxes() {
@@ -343,7 +413,7 @@
             : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" loading="lazy" />`;
 
         return `
-          <article class="portfolio-card">
+          <article class="portfolio-card card-3d">
             <div class="portfolio-thumb" data-media-id="${escapeHtml(item.id)}">
               ${mediaEl}
               <span class="media-type-pill">${item.mediaType === 'video' ? '▶ Video' : '📷 Photo'}</span>
@@ -394,7 +464,7 @@
         </div>
         <div class="hint-text">
           <strong>Kya Karwana Hai:</strong> ${escapeHtml((inq.services || []).join(', '))}<br/>
-          <strong>Budget:</strong> ${escapeHtml(inq.budget)} &bull; <strong>Date:</strong> ${escapeHtml(inq.eventDate)}<br/>
+          <strong>Date:</strong> ${escapeHtml(inq.eventDate)} &bull; <strong>Budget:</strong> ${escapeHtml(inq.budget)}<br/>
           <strong>Location:</strong> ${escapeHtml(inq.location)}
         </div>
         ${
@@ -408,7 +478,7 @@
             `
                 )
                 .join('')
-            : `<div class="hint-text" style="margin-top:8px;">Owner reply ka intezaar hai...</div>`
+            : `<div class="hint-text" style="margin-top:8px;">Studio reply ka intezaar hai...</div>`
         }
       </div>
     `
@@ -430,32 +500,36 @@
     }
   }
 
-  // Wizard Step Navigation
+  // Wizard Step Navigation (1. Kaam -> 2. Date -> 3. Budget -> 4. Kaha Hai)
   $('nextToStep2').addEventListener('click', () => {
     if (getSelectedServicesList().length === 0) {
       showToast('Pehle select karein ki aapko kya karwana hai!');
       return;
     }
     goToWizardStep(2);
-    setTimeout(() => $('inqLocation').focus(), 100);
   });
 
+  $('inqMonth').addEventListener('change', checkEarlyBirdOffer);
+  $('inqYear').addEventListener('change', checkEarlyBirdOffer);
+  $('inqDay').addEventListener('change', checkEarlyBirdOffer);
+
   $('nextToStep3').addEventListener('click', () => {
-    if (!$('inqLocation').value.trim()) {
-      showToast('Kripya batayein program / shoot kaha hai.');
-      $('inqLocation').focus();
+    if (!$('inqMonth').value) {
+      showToast('Kripya program ka Month select karein.');
+      $('inqMonth').focus();
       return;
     }
     goToWizardStep(3);
   });
 
   $('nextToStep4').addEventListener('click', () => {
-    if (!$('inqMonth').value) {
-      showToast('Kripya program ka Month select karein.');
-      $('inqMonth').focus();
+    if (!$('inqBudget').value.trim()) {
+      showToast('Kripya apna budget ya package select karein.');
+      $('inqBudget').focus();
       return;
     }
     goToWizardStep(4);
+    setTimeout(() => $('inqLocation').focus(), 100);
   });
 
   document.querySelectorAll('[data-goto]').forEach((btn) => {
@@ -469,14 +543,14 @@
         showToast('Pehle Step 1 me batayein kya karwana hai.');
         return;
       }
-      if (target > 2 && !$('inqLocation').value.trim()) {
+      if (target > 2 && !$('inqMonth').value) {
         goToWizardStep(2);
-        showToast('Pehle Step 2 me batayein program kaha hai.');
+        showToast('Pehle Step 2 me Month aur Year chunein.');
         return;
       }
-      if (target > 3 && !$('inqMonth').value) {
+      if (target > 3 && !$('inqBudget').value.trim()) {
         goToWizardStep(3);
-        showToast('Pehle Step 3 me Month aur Year chunein.');
+        showToast('Pehle Step 3 me Budget ya Package batayein.');
         return;
       }
       goToWizardStep(target);
@@ -537,26 +611,33 @@
       showToast('Kripya batayein kya karwana hai.');
       return;
     }
-    const location = $('inqLocation').value.trim();
-    if (!location) {
-      goToWizardStep(2);
-      showToast('Kripya location daalein.');
-      return;
-    }
     const eventMonth = $('inqMonth').value;
     const eventYear = $('inqYear').value;
     const eventDay = $('inqDay').value;
     if (!eventMonth || !eventYear) {
-      goToWizardStep(3);
+      goToWizardStep(2);
       showToast('Kripya Month aur Year select karein.');
       return;
     }
     const budget = $('inqBudget').value.trim();
     if (!budget) {
+      goToWizardStep(3);
       showToast('Kripya apna budget ya package batayein.');
-      $('inqBudget').focus();
       return;
     }
+    const location = $('inqLocation').value.trim();
+    if (!location) {
+      showToast('Kripya batayein program kaha hai.');
+      $('inqLocation').focus();
+      return;
+    }
+
+    const offerTags = [];
+    if ($('halfAdvanceOpt').checked) offerTags.push('Half Advance 5%-8% Off');
+    if (checkEarlyBirdOffer()) offerTags.push('3-Month Early Bird Flat 5% Off');
+    if (services.length >= 2) offerTags.push('Combo Free Bonus Reels');
+    const userNotes = $('inqNotes').value.trim();
+    const combinedNotes = [userNotes, offerTags.length ? `Offers: ${offerTags.join(', ')}` : ''].filter(Boolean).join(' | ');
 
     const payload = {
       name: $('inqName').value.trim(),
@@ -568,7 +649,7 @@
       eventYear,
       eventDate: getFormattedEventDate(),
       location,
-      notes: $('inqNotes').value.trim(),
+      notes: combinedNotes,
       utm: state.utm
     };
 
@@ -589,7 +670,10 @@
       localStorage.setItem('onefilm_client_token', data.clientToken);
       localStorage.setItem('onefilm_client_mobile', data.inquiry.mobile);
 
-      $('successWaBtn').href = data.whatsappUrl;
+      const waMsg = `Namaste Oneclick.com! Maine booking bheji hai (${data.inquiry.id}).\nKaam: ${services.join(', ')}\nDate: ${payload.eventDate}\nBudget: ${budget}\nLocation: ${location}${offerTags.length ? `\nOffers: ${offerTags.join(', ')}` : ''}`;
+      $('successWaBtn').href = waLink(state.settings.whatsappNumber, waMsg);
+      attachDirectWaHandlers();
+
       $('inquiryForm').classList.add('hidden');
       $('wizardProgress').classList.add('hidden');
       $('inquirySuccessBox').classList.remove('hidden');
@@ -607,6 +691,7 @@
     $('inquiryForm').reset();
     state.selectedServices.clear();
     renderServiceCheckboxes();
+    $('earlyBirdAlert').classList.add('hidden');
     $('budgetPresets').querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
     $('inquirySuccessBox').classList.add('hidden');
     $('inquiryForm').classList.remove('hidden');
@@ -842,15 +927,15 @@
 
             <div class="lead-meta-grid">
               <div><strong>Kya Karwana Hai:</strong> ${escapeHtml((inq.services || []).join(', '))}</div>
-              <div><strong>Budget / Package:</strong> ${escapeHtml(inq.budget)}</div>
               <div><strong>Date (Month/Year):</strong> ${escapeHtml(inq.eventDate)}</div>
+              <div><strong>Budget / Package:</strong> ${escapeHtml(inq.budget)}</div>
               <div><strong>Kaha Hai:</strong> ${escapeHtml(inq.location)}</div>
             </div>
-            ${inq.notes ? `<p class="hint-text" style="margin-bottom:10px;"><strong>Note:</strong> ${escapeHtml(inq.notes)}</p>` : ''}
+            ${inq.notes ? `<p class="hint-text" style="margin-bottom:10px;"><strong>Offers / Note:</strong> ${escapeHtml(inq.notes)}</p>` : ''}
 
             <div class="lead-actions">
               <a href="${telLink(inq.mobile)}" class="btn btn-call btn-sm">📞 1-Click Call Client</a>
-              <a href="${waLink(inq.mobile, defaultReply)}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">💬 1-Click WhatsApp Reply</a>
+              <a href="${waLink(inq.mobile, defaultReply)}" target="_blank" rel="noopener" class="btn btn-wa btn-sm direct-wa-link">💬 1-Click WhatsApp Reply</a>
               ${
                 isUnread
                   ? `<button type="button" class="btn btn-ghost btn-sm mark-read-btn" data-id="${escapeHtml(inq.id)}">✓ Mark Read</button>`
@@ -878,6 +963,8 @@
         `;
       })
       .join('');
+
+    attachDirectWaHandlers();
 
     document.querySelectorAll('.mark-read-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
