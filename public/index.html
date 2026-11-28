@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oneclick.com — Freelance Photography &amp; Video Editing</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <meta name="description" content="Oneclick.com — Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot, Car Delivery &amp; Event Shoot in Silver, Gold &amp; Diamond packages." />
+  <meta property="og:title" content="Oneclick.com — Photography, Cinematic Films, Reels &amp; Car Delivery" />
+  <meta property="og:description" content="Choose your shoot work in Silver, Gold &amp; Diamond packages and connect directly on WhatsApp." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Oneclick.com home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34">
+            <rect x="4" y="12" width="56" height="42" rx="10" fill="#14141d" stroke="#d4af37" stroke-width="3"/>
+            <path d="M21 12 L25 6 H39 L43 12" fill="#1b1b26" stroke="#d4af37" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="32" cy="33" r="13.5" fill="#0d1018" stroke="#f0cf65" stroke-width="2.6"/>
+            <circle cx="32" cy="33" r="7.5" fill="none" stroke="#d4af37" stroke-opacity="0.6" stroke-width="1.5"/>
+            <circle cx="32" cy="33" r="3" fill="#f0cf65"/>
+            <circle cx="27" cy="28" r="1.8" fill="#ffffff" fill-opacity="0.75"/>
+          </svg>
+        </span>
+        <span class="brand-text">One<span class="gold">click.com</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#top">Book / Inquiry</a>
+        <a href="#services">Silver • Gold • Diamond</a>
+        <a href="#workflow">Kaam Ka Tarika</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#client-login">Client Login</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="navClientLoginBtn">Client Login</button>
+        <button type="button" class="btn btn-outline-gold btn-sm" id="openAdminBtn">
+          🔔 Owner Inbox <span id="headerUnreadBadge" class="unread-count-pill hidden">0</span>
+        </button>
+        <a class="btn btn-gold btn-sm" id="headerWaBtn" href="https://wa.me/918840886358" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + Instant 4-Step Inquiry Wizard -->
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="container hero-grid hero-wizard-layout">
+        <div class="hero-copy">
+          <div class="pill-badge">✦ Oneclick.com &bull; Silver • Gold • Diamond Packages</div>
+          <h1>Aapko Kya Shoot <span class="gold">Karwana Hai?</span></h1>
+          <p class="hero-sub">
+            Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot ya Car Delivery — bas 4 aasan steps me batayein ki <strong>kya karna hai</strong>, <strong>kaha hai</strong>, <strong>date (month/year)</strong> aur <strong>aapka budget</strong> kya hai. Seedha notification hamare inbox me aayega!
+          </p>
+
+          <div class="hero-cta">
+            <a href="#services" class="btn btn-outline-light btn-lg">Silver • Gold • Diamond Packages</a>
+            <a id="heroWaLink" href="https://wa.me/918840886358?text=Namaste%20Oneclick.com!%20Mujhe%20shoot%20ke%20baare%20me%20baat%20karni%20hai." target="_blank" rel="noopener" class="btn btn-wa btn-lg">💬 WhatsApp</a>
+          </div>
+
+          <div class="trust-strip">
+            <div class="trust-item"><strong>3 Packages</strong><span>Silver • Gold • Diamond</span></div>
+            <div class="trust-item"><strong>10 Works</strong><span>Photo, Video &amp; Reels</span></div>
+            <div class="trust-item"><strong>WhatsApp</strong><span>Direct Studio Connect</span></div>
+          </div>
+        </div>
+
+        <!-- 4-Step Guided Client Wizard -->
+        <div class="hero-card wizard-card" id="wizardCard">
+          <div class="hero-card-top">
+            <span class="meta-tag" id="wizardStepLabel">Step 1 of 4 • Kya Karwana Hai?</span>
+            <span class="live-dot">● Direct Studio Inbox</span>
+          </div>
+
+          <div class="wizard-progress" id="wizardProgress">
+            <button type="button" class="wpill active" data-step="1">1. Kaam</button>
+            <button type="button" class="wpill" data-step="2">2. Kaha Hai</button>
+            <button type="button" class="wpill" data-step="3">3. Date</button>
+            <button type="button" class="wpill" data-step="4">4. Budget</button>
+          </div>
+
+          <form id="inquiryForm" class="wizard-form">
+            <!-- Step 1: What do they want? -->
+            <div class="wizard-step-pane" id="wstep-1">
+              <h3>Sabse Pehle Batayein — Kya Karwana Hai?</h3>
+              <p class="step-sub">Ek ya ek se zyada options par tap karein:</p>
+              <div id="serviceCheckboxes" class="wizard-options-grid"></div>
+              <div class="form-group" style="margin-top:10px;">
+                <input type="text" id="inqOtherService" placeholder="Koi aur shoot? (Optional, e.g. Haldi, Maternity, Drone)" />
+              </div>
+              <div class="wizard-nav-row">
+                <button type="button" class="btn btn-gold btn-block" id="nextToStep2">Aage Badhein: Kaha Hai? &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Step 2: Where is the program? -->
+            <div class="wizard-step-pane hidden" id="wstep-2">
+              <h3>Program / Shoot Kaha Hai?</h3>
+              <p class="step-sub">Apna shehar (City), venue ya showroom ka naam likhein:</p>
+              <div class="form-group">
+                <label for="inqLocation">Location / City / Venue *</label>
+                <input type="text" id="inqLocation" placeholder="e.g. Lucknow Gomti Nagar / Delhi / Jaipur" />
+              </div>
+              <div class="wizard-nav-row two-col">
+                <button type="button" class="btn btn-ghost" data-goto="1">&larr; Peeche</button>
+                <button type="button" class="btn btn-gold" id="nextToStep3">Aage: Date / Month &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Date (Day, Month & Year) -->
+            <div class="wizard-step-pane hidden" id="wstep-3">
+              <h3>Date Kya Hai? (Month &amp; Year)</h3>
+              <p class="step-sub">Program ki date chunein (agar exact tarikh fix nahi hai to sirf Month aur Year select karein):</p>
+              <div class="date-3col">
+                <div class="form-group">
+                  <label for="inqDay">Day (Optional)</label>
+                  <select id="inqDay">
+                    <option value="">Date Fix Nahi</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="inqMonth">Month *</label>
+                  <select id="inqMonth">
+                    <option value="">Select Month</option>
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="inqYear">Year *</label>
+                  <select id="inqYear">
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                  </select>
+                </div>
+              </div>
+              <div class="wizard-nav-row two-col">
+                <button type="button" class="btn btn-ghost" data-goto="2">&larr; Peeche</button>
+                <button type="button" class="btn btn-gold" id="nextToStep4">Aage: Budget &amp; Submit &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Step 4: Budget & Mobile Number -> Submit -->
+            <div class="wizard-step-pane hidden" id="wstep-4">
+              <h3>Aapka Budget Kya Hai?</h3>
+              <div id="wizardSummaryStrip" class="summary-strip"></div>
+
+              <div class="form-group">
+                <label for="inqBudget">Package / Budget Batayein *</label>
+                <div class="budget-presets" id="budgetPresets">
+                  <button type="button" class="preset-chip" data-budget="Silver Package">Silver Package</button>
+                  <button type="button" class="preset-chip" data-budget="Gold Package">Gold Package</button>
+                  <button type="button" class="preset-chip" data-budget="Diamond Package">Diamond Package</button>
+                  <button type="button" class="preset-chip" data-budget="Discuss on WhatsApp">Discuss on WhatsApp</button>
+                </div>
+                <input type="text" id="inqBudget" placeholder="Apna budget likhein (e.g. Custom budget)" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="inqName">Aapka Naam</label>
+                  <input type="text" id="inqName" placeholder="e.g. Rahul Sharma" />
+                </div>
+                <div class="form-group">
+                  <label for="inqMobile">Mobile Number *</label>
+                  <div class="phone-input-wrap">
+                    <span class="country-prefix">+91</span>
+                    <input type="tel" id="inqMobile" maxlength="14" placeholder="10-digit mobile" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="inqNotes" placeholder="Extra requirement ya notes (Optional)" />
+              </div>
+
+              <div class="wizard-nav-row two-col">
+                <button type="button" class="btn btn-ghost" data-goto="3">&larr; Peeche</button>
+                <button type="submit" class="btn btn-gold" id="submitInquiryBtn">✓ Submit &amp; Send Notification</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Success Box after Submit -->
+          <div id="inquirySuccessBox" class="success-box hidden">
+            <h4>✓ Notification Sent to Oneclick.com Inbox!</h4>
+            <p id="inquirySuccessMsg">Aapki request hamare Owner Inbox me pahunch gayi hai. Hum jald hi aapko WhatsApp par reply karenge.</p>
+            <div class="success-actions">
+              <a id="successWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-gold btn-sm">💬 WhatsApp</a>
+              <button type="button" id="submitAnotherBtn" class="btn btn-ghost btn-sm">+ New Inquiry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Divided into Silver, Gold & Diamond Packages (No Prices) -->
+    <section id="services" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">3 Packages • Zero Fixed Prices</span>
+          <h2>Hamare Kaam Aur <span class="gold">Silver • Gold • Diamond</span> Packages</h2>
+          <p>Har kaam ko 3 alag-alag packages (<strong>Silver</strong>, <strong>Gold</strong>, <strong>Diamond</strong>) me baanta gaya hai. Kisi bhi kaam ka price mention nahi hai — apna pasandida package select karein aur apna budget batayein.</p>
+        </div>
+
+        <div class="filter-tabs" id="partTabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tier="all">All 3 Packages (Silver • Gold • Diamond)</button>
+          <button type="button" class="tab-btn" data-tier="silver">🥈 Silver Package</button>
+          <button type="button" class="tab-btn" data-tier="gold">🥇 Gold Package</button>
+          <button type="button" class="tab-btn" data-tier="diamond">💎 Diamond Package</button>
+        </div>
+
+        <div id="servicesContainer" class="works-packages-list"></div>
+      </div>
+    </section>
+
+    <!-- Workflow: Kaam Karne Ka Tarika -->
+    <section id="workflow" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Kaam Karne Ka Tarika</span>
+          <h2>Hamare Kaam Karne Ka <span class="gold">4-Step Process</span></h2>
+          <p>Booking se lekar final 4K delivery tak har step bilkul clear aur transparent rehta hai.</p>
+        </div>
+        <div class="workflow-grid" id="workflowGrid"></div>
+      </div>
+    </section>
+
+    <!-- Portfolio Gallery -->
+    <section id="portfolio" class="section section-alt">
+      <div class="container">
+        <div class="section-head row-between">
+          <div>
+            <span class="section-kicker">Work Showcase</span>
+            <h2>Selected <span class="gold">Photos &amp; Videos</span></h2>
+            <p>Oneclick.com ke recent shoots, reels, car deliveries aur cinematic films yahan dekhein.</p>
+          </div>
+          <div class="portfolio-filters" id="portfolioFilters">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="part1">Wedding</button>
+            <button type="button" class="chip" data-filter="part2">Photo &amp; Cinema</button>
+            <button type="button" class="chip" data-filter="part3">Reels &amp; Car Delivery</button>
+            <button type="button" class="chip" data-filter="photo">Photos</button>
+            <button type="button" class="chip" data-filter="video">Videos</button>
+          </div>
+        </div>
+
+        <div id="portfolioGrid" class="portfolio-grid"></div>
+      </div>
+    </section>
+
+    <!-- Client Mobile-Number Login Portal -->
+    <section id="client-login" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Client Portal</span>
+          <h2>Sirf <span class="gold">Mobile Number</span> Se Login Karein</h2>
+          <p>Apni bheji hui inquiry ka status aur Oneclick.com owner ka reply yahan check karein.</p>
+        </div>
+
+        <div class="card-panel client-login-standalone">
+          <form id="clientLoginForm" class="client-login-inline">
+            <div class="phone-input-wrap" style="flex:1;">
+              <span class="country-prefix">+91</span>
+              <input type="tel" id="loginMobileInput" maxlength="14" placeholder="Apna 10-digit mobile number daalein" required />
+            </div>
+            <button type="submit" class="btn btn-gold">Login with Mobile Number</button>
+          </form>
+
+          <div id="clientPortalBox" class="client-portal hidden">
+            <div class="portal-top">
+              <div>
+                <span class="muted-label">Logged in as</span>
+                <strong id="clientPortalMobile">+91 —</strong>
+              </div>
+              <button type="button" id="clientLogoutBtn" class="btn btn-ghost btn-xs">Switch Number</button>
+            </div>
+            <div id="clientInquiriesList" class="client-inquiries-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand-block">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="28" height="28">
+              <rect x="4" y="12" width="56" height="42" rx="10" fill="#14141d" stroke="#d4af37" stroke-width="3"/>
+              <path d="M21 12 L25 6 H39 L43 12" fill="#1b1b26" stroke="#d4af37" stroke-width="2.6" stroke-linejoin="round"/>
+              <circle cx="32" cy="33" r="13.5" fill="#0d1018" stroke="#f0cf65" stroke-width="2.6"/>
+              <circle cx="32" cy="33" r="3" fill="#f0cf65"/>
+            </svg>
+          </span>
+          <span class="brand-text">One<span class="gold">click.com</span></span>
+        </div>
+        <p class="footer-note">Freelance Photography &amp; Video Editing &bull; Direct Connect via WhatsApp</p>
+      </div>
+      <div class="footer-links">
+        <a id="footerWaBtn" href="https://wa.me/918840886358" target="_blank" rel="noopener" class="btn btn-wa btn-sm">💬 WhatsApp</a>
+        <button type="button" class="link-btn" id="footerAdminBtn">🔔 Owner Inbox (Notifications &amp; Upload)</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Contact Bar (Only WhatsApp + Start Inquiry, NO phone number shown) -->
+  <div class="mobile-sticky-bar two-btn-bar">
+    <a id="stickyWaBtn" href="https://wa.me/918840886358" target="_blank" rel="noopener" class="sticky-btn wa">💬 WhatsApp</a>
+    <a href="#top" class="sticky-btn book">Start Inquiry</a>
+  </div>
+
+  <!-- Media Lightbox Modal -->
+  <div id="lightboxModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="lightboxModal"></div>
+    <div class="lightbox-content">
+      <button type="button" class="modal-close" data-close="lightboxModal">&times;</button>
+      <div id="lightboxMedia"></div>
+      <div class="lightbox-caption">
+        <h4 id="lightboxTitle"></h4>
+        <p id="lightboxDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner-Only Inbox & Admin Modal -->
+  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="adminModal"></div>
+    <div class="admin-dialog">
+      <div class="admin-dialog-header">
+        <div>
+          <span class="badge-gold">Owner Notification Inbox</span>
+          <h3>Oneclick.com — Owner Workspace</h3>
+        </div>
+        <div class="admin-head-actions">
+          <button type="button" id="adminLogoutBtn" class="btn btn-ghost btn-xs hidden">Logout</button>
+          <button type="button" class="modal-close" data-close="adminModal">&times;</button>
+        </div>
+      </div>
+
+      <!-- Admin Login View -->
+      <div id="adminLoginView" class="admin-login-view">
+        <p>Sirf website owner hi yahan se client notification inbox dekh sakte hain, 1-click call/reply kar sakte hain, aur photos/videos upload kar sakte hain.</p>
+        <form id="adminLoginForm" class="stack-form">
+          <div class="form-group">
+            <label for="adminPasswordInput">Owner Password</label>
+            <input type="password" id="adminPasswordInput" placeholder="Enter owner password" required />
+          </div>
+          <button type="submit" class="btn btn-gold btn-block">Unlock Owner Inbox</button>
+          <p class="hint-text">Default starter password: <code>onefilm2026</code> (Meta Ads &amp; Settings tab se change kar sakte hain)</p>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard View -->
+      <div id="adminDashboardView" class="admin-dashboard hidden">
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab active" data-atab="leads">
+            🔔 Inbox (<span id="unreadCountBadge">0</span> New / <span id="leadCountBadge">0</span>)
+          </button>
+          <button type="button" class="admin-tab" data-atab="upload">Photo &amp; Video Upload</button>
+          <button type="button" class="admin-tab" data-atab="settings">Meta Ads &amp; Services</button>
+        </div>
+
+        <!-- Tab 1: Notification Inbox -->
+        <div id="atab-leads" class="admin-tab-pane">
+          <div class="inbox-notify-bar">
+            <div class="inbox-notify-actions">
+              <button type="button" id="markAllReadBtn" class="btn btn-outline-gold btn-xs">✓ Mark All Read</button>
+              <button type="button" id="enableAlertsBtn" class="btn btn-ghost btn-xs">🔔 Enable Live Browser Alerts</button>
+            </div>
+            <span class="hint-text" id="livePollStatus">Live Inbox Sync Active</span>
+          </div>
+
+          <div class="leads-toolbar">
+            <input type="search" id="leadSearchInput" placeholder="Search by name, mobile, location, service or month..." />
+            <select id="leadStatusFilter">
+              <option value="all">All Notifications</option>
+              <option value="unread">Unread Only</option>
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div id="adminLeadsList" class="admin-leads-list"></div>
+        </div>
+
+        <!-- Tab 2: Owner-Only Photo & Video Upload -->
+        <div id="atab-upload" class="admin-tab-pane hidden">
+          <form id="adminUploadForm" class="upload-form card-subpanel">
+            <h4>Upload New Photo or Video (Sirf Owner Ke Liye)</h4>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="upTitle">Title</label>
+                <input type="text" id="upTitle" placeholder="e.g. Mercedes Car Delivery Reel" required />
+              </div>
+              <div class="form-group">
+                <label for="upPart">Section Group</label>
+                <select id="upPart">
+                  <option value="part1">Wedding &amp; Ceremonies</option>
+                  <option value="part2">Photoshoot &amp; Cinematic</option>
+                  <option value="part3">Reels, Car Delivery &amp; Events</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="upCategory">Category</label>
+                <select id="upCategory">
+                  <option value="wedding">Wedding</option>
+                  <option value="pre-wedding">Pre-Wedding</option>
+                  <option value="post-wedding">Post-Wedding</option>
+                  <option value="ring-ceremony">Ring Ceremony</option>
+                  <option value="photoshoot">Photoshoot</option>
+                  <option value="candid">Candid</option>
+                  <option value="cinematic">Cinematic</option>
+                  <option value="reels">Reels</option>
+                  <option value="car-delivery">Car Delivery</option>
+                  <option value="event-shoot">Event Shoot</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="upFile">Choose Photo or Video File</label>
+                <input type="file" id="upFile" accept="image/*,video/mp4,video/quicktime,video/webm" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="upExternalUrl">Ya Direct Video/Image URL (Optional)</label>
+                <input type="url" id="upExternalUrl" placeholder="https://... (.mp4 or image link)" />
+              </div>
+              <div class="form-group">
+                <label for="upCaption">Short Caption (Optional)</label>
+                <input type="text" id="upCaption" placeholder="Shot on 4K Gimbal • Lucknow" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold" id="uploadSubmitBtn">Upload to Client Showcase</button>
+          </form>
+
+          <div class="admin-media-section">
+            <h4>Uploaded Portfolio Items</h4>
+            <div id="adminMediaGrid" class="admin-media-grid"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Meta Ads, WhatsApp & Service Settings -->
+        <div id="atab-settings" class="admin-tab-pane hidden">
+          <div class="card-subpanel meta-ad-box">
+            <h4>Meta Ad Connect URL (Copy for Facebook / Instagram Ad)</h4>
+            <p>Jab aap Meta Ad chalayein, to Ad ke "Website URL" me yeh UTM link paste karein — isse har client inquiry me pata chalega ki client Meta Ad se aaya hai:</p>
+            <div class="copy-row">
+              <input type="text" id="metaAdUtmUrl" readonly />
+              <button type="button" id="copyMetaUrlBtn" class="btn btn-outline-gold btn-sm">Copy Ad URL</button>
+            </div>
+          </div>
+
+          <form id="adminSettingsForm" class="stack-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="setWaNumber">Private WhatsApp Number (Hidden from website)</label>
+                <input type="text" id="setWaNumber" />
+              </div>
+              <div class="form-group">
+                <label for="setPixelId">Meta Pixel ID (Optional)</label>
+                <input type="text" id="setPixelId" placeholder="e.g. 123456789012345" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="setNewPassword">Change Owner Password (Optional)</label>
+              <input type="password" id="setNewPassword" placeholder="Leave blank to keep current password" />
+            </div>
+
+            <h4>Edit 10 Services &amp; Descriptions</h4>
+            <div id="adminServicesEditor" class="admin-services-editor"></div>
+
+            <button type="submit" class="btn btn-gold">Save Settings &amp; Services</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

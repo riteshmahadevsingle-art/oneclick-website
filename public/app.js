@@ -1,0 +1,1115 @@
+(() => {
+  const SERVICE_ICONS = {
+    'Wedding': '💍',
+    'Pre-Wedding': '🌅',
+    'Post-Wedding': '✨',
+    'Ring Ceremony': '💎',
+    'Photoshoot': '📸',
+    'Candid': '😊',
+    'Cinematic': '🎬',
+    'Reels': '📱',
+    'Car Delivery': '🚗',
+    'Event Shoot': '🎉'
+  };
+
+  const TIER_META = [
+    { key: 'silver', label: '🥈 Silver Package', css: 'tier-silver', btnClass: 'btn-ghost' },
+    { key: 'gold', label: '🥇 Gold Package', css: 'tier-gold', btnClass: 'btn-outline-gold' },
+    { key: 'diamond', label: '💎 Diamond Package', css: 'tier-diamond', btnClass: 'btn-gold' }
+  ];
+
+  const state = {
+    settings: {},
+    workflow: [],
+    parts: [],
+    services: [],
+    portfolio: [],
+    activeTier: 'all',
+    portfolioFilter: 'all',
+    wizardStep: 1,
+    selectedServices: new Set(),
+    clientToken: localStorage.getItem('onefilm_client_token') || '',
+    clientMobile: localStorage.getItem('onefilm_client_mobile') || '',
+    adminToken: localStorage.getItem('onefilm_admin_token') || '',
+    adminData: null,
+    lastUnreadCount: null,
+    pollTimer: null,
+    utm: {}
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 3600);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function playNotificationChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch {
+      // ignore autoplay block
+    }
+  }
+
+  function captureUtm() {
+    const params = new URLSearchParams(window.location.search);
+    const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'];
+    const captured = {};
+    keys.forEach((k) => {
+      if (params.get(k)) captured[k] = params.get(k);
+    });
+    if (Object.keys(captured).length > 0) {
+      localStorage.setItem('onefilm_utm', JSON.stringify(captured));
+    }
+    try {
+      state.utm = JSON.parse(localStorage.getItem('onefilm_utm') || '{}');
+    } catch {
+      state.utm = {};
+    }
+  }
+
+  function initMetaPixel(pixelId) {
+    if (!pixelId || window._oneFilmPixelLoaded === pixelId) return;
+    window._oneFilmPixelLoaded = pixelId;
+    !(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return;
+      n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n;
+      n.push = n;
+      n.loaded = !0;
+      n.version = '2.0';
+      n.queue = [];
+      t = b.createElement(e);
+      t.async = !0;
+      t.src = v;
+      s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s);
+    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', pixelId);
+    window.fbq('track', 'PageView');
+  }
+
+  function trackMetaEvent(eventName, data = {}) {
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', eventName, data);
+    }
+  }
+
+  function waLink(number, text) {
+    const digits = String(number || '8840886358').replace(/\D/g, '');
+    const full = digits.length === 10 ? `91${digits}` : digits;
+    return `https://wa.me/${full}?text=${encodeURIComponent(text || '')}`;
+  }
+
+  function telLink(number) {
+    const digits = String(number || '').replace(/\D/g, '');
+    const full = digits.length === 10 ? `+91${digits}` : `+${digits}`;
+    return `tel:${full}`;
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch(`/api${path}`, options);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Request failed');
+    }
+    return data;
+  }
+
+  function populateDaySelect() {
+    const sel = $('inqDay');
+    for (let d = 1; d <= 31; d += 1) {
+      const opt = document.createElement('option');
+      opt.value = String(d);
+      opt.textContent = String(d);
+      sel.appendChild(opt);
+    }
+  }
+
+  function goToWizardStep(step) {
+    state.wizardStep = step;
+    const labels = {
+      1: 'Step 1 of 4 • Kya Karwana Hai?',
+      2: 'Step 2 of 4 • Program Kaha Hai?',
+      3: 'Step 3 of 4 • Date (Month & Year)',
+      4: 'Step 4 of 4 • Aapka Budget & Submit'
+    };
+    $('wizardStepLabel').textContent = labels[step] || labels[1];
+
+    [1, 2, 3, 4].forEach((n) => {
+      $(`wstep-${n}`).classList.toggle('hidden', n !== step);
+    });
+
+    $('wizardProgress').querySelectorAll('.wpill').forEach((pill) => {
+      const pStep = Number(pill.getAttribute('data-step'));
+      pill.classList.toggle('active', pStep === step);
+      pill.classList.toggle('done', pStep < step);
+    });
+
+    if (step === 4) {
+      updateWizardSummary();
+    }
+  }
+
+  function getSelectedServicesList() {
+    const list = Array.from(state.selectedServices);
+    const other = $('inqOtherService').value.trim();
+    if (other) list.push(other);
+    return list;
+  }
+
+  function getFormattedEventDate() {
+    const day = $('inqDay').value;
+    const mon = $('inqMonth').value;
+    const yr = $('inqYear').value;
+    return [day, mon, yr].filter(Boolean).join(' ');
+  }
+
+  function updateWizardSummary() {
+    const svcs = getSelectedServicesList();
+    const loc = $('inqLocation').value.trim() || 'Location pending';
+    const dt = getFormattedEventDate() || 'Date pending';
+    $('wizardSummaryStrip').textContent = `${svcs.join(', ') || 'Select Service'} • ${loc} • ${dt}`;
+  }
+
+  async function loadBootstrap() {
+    const data = await api('/bootstrap');
+    state.settings = data.settings || {};
+    state.workflow = data.workflow || [];
+    state.parts = data.parts || [];
+    state.services = data.services || [];
+    state.portfolio = data.portfolio || [];
+
+    const wa = state.settings.whatsappNumber || '8840886358';
+    $('headerWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe shoot ke baare me jaankari chahiye.');
+    $('heroWaLink').href = waLink(wa, 'Namaste Oneclick.com! Maine aapki website dekhi, shoot book karna hai.');
+    $('footerWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe WhatsApp par baat karni hai.');
+    $('stickyWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe shoot ke baare me baat karni hai.');
+
+    initMetaPixel(state.settings.metaPixelId);
+    renderWorkflow();
+    renderServices();
+    renderServiceCheckboxes();
+    renderPortfolio();
+  }
+
+  function renderWorkflow() {
+    $('workflowGrid').innerHTML = state.workflow
+      .map(
+        (w) => `
+      <article class="workflow-card">
+        <div class="workflow-step">${escapeHtml(w.step)}</div>
+        <h3>${escapeHtml(w.title)}</h3>
+        <div class="workflow-sub">${escapeHtml(w.subtitle)}</div>
+        <p>${escapeHtml(w.description)}</p>
+      </article>
+    `
+      )
+      .join('');
+  }
+
+  function renderServices() {
+    const tiersToShow =
+      state.activeTier === 'all'
+        ? TIER_META
+        : TIER_META.filter((t) => t.key === state.activeTier);
+
+    $('servicesContainer').innerHTML = state.services
+      .map((svc) => {
+        const icon = SERVICE_ICONS[svc.name] || '✦';
+        const pkgs = svc.packages || {};
+        return `
+          <article class="work-package-row">
+            <div class="work-row-head">
+              <div>
+                <h3>${icon} ${escapeHtml(svc.name)}</h3>
+                <p>${escapeHtml(svc.description)}</p>
+              </div>
+              <span class="service-turnaround">⏱ ${escapeHtml(svc.turnaround)}</span>
+            </div>
+            <div class="tier-grid-3">
+              ${tiersToShow
+                .map((tier) => {
+                  const items = pkgs[tier.key] || svc.highlights || [];
+                  const tierTitle = tier.key.charAt(0).toUpperCase() + tier.key.slice(1);
+                  const selectionLabel = `${svc.name} (${tierTitle})`;
+                  return `
+                    <div class="tier-card ${tier.css}">
+                      <div>
+                        <span class="tier-badge">${tier.label}</span>
+                        <ul class="tier-list">
+                          ${items.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
+                        </ul>
+                      </div>
+                      <button type="button" class="btn ${tier.btnClass} btn-block select-service-btn" data-service="${escapeHtml(svc.name)}" data-tier="${escapeHtml(tierTitle)}" data-label="${escapeHtml(selectionLabel)}">
+                        Select ${escapeHtml(tierTitle)} &rarr;
+                      </button>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    document.querySelectorAll('.select-service-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const svcName = btn.getAttribute('data-service');
+        const tierName = btn.getAttribute('data-tier');
+        state.selectedServices.add(svcName);
+        renderServiceCheckboxes();
+        if (!$('inqBudget').value.trim()) {
+          $('inqBudget').value = `${tierName} Package`;
+        }
+        goToWizardStep(1);
+        trackMetaEvent('ViewContent', { content_name: `${svcName} - ${tierName}` });
+        $('top').scrollIntoView({ behavior: 'smooth' });
+        showToast(`${svcName} (${tierName} Package) select ho gaya!`);
+      });
+    });
+  }
+
+  function renderServiceCheckboxes() {
+    $('serviceCheckboxes').innerHTML = state.services
+      .map((svc) => {
+        const checked = state.selectedServices.has(svc.name);
+        const icon = SERVICE_ICONS[svc.name] || '✦';
+        return `
+          <label class="wizard-opt ${checked ? 'checked' : ''}">
+            <input type="checkbox" value="${escapeHtml(svc.name)}" ${checked ? 'checked' : ''} />
+            <span>${icon}</span>
+            <span>${escapeHtml(svc.name)}</span>
+          </label>
+        `;
+      })
+      .join('');
+
+    $('serviceCheckboxes').querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        if (cb.checked) state.selectedServices.add(cb.value);
+        else state.selectedServices.delete(cb.value);
+        cb.closest('.wizard-opt').classList.toggle('checked', cb.checked);
+      });
+    });
+  }
+
+  function renderPortfolio() {
+    const f = state.portfolioFilter;
+    const items = state.portfolio.filter((item) => {
+      if (f === 'all') return true;
+      if (f === 'photo' || f === 'video') return item.mediaType === f;
+      return item.part === f;
+    });
+
+    if (items.length === 0) {
+      $('portfolioGrid').innerHTML = `<p class="hint-text">Is category me abhi koi upload nahi hai.</p>`;
+      return;
+    }
+
+    $('portfolioGrid').innerHTML = items
+      .map((item) => {
+        const mediaEl =
+          item.mediaType === 'video'
+            ? `<video src="${escapeHtml(item.url)}" muted playsinline preload="metadata"></video>`
+            : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" loading="lazy" />`;
+
+        return `
+          <article class="portfolio-card">
+            <div class="portfolio-thumb" data-media-id="${escapeHtml(item.id)}">
+              ${mediaEl}
+              <span class="media-type-pill">${item.mediaType === 'video' ? '▶ Video' : '📷 Photo'}</span>
+            </div>
+            <div class="portfolio-body">
+              <div class="portfolio-meta">${escapeHtml(item.category)}</div>
+              <h4>${escapeHtml(item.title)}</h4>
+              <p>${escapeHtml(item.caption || '')}</p>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    document.querySelectorAll('.portfolio-thumb').forEach((thumb) => {
+      thumb.addEventListener('click', () => {
+        const id = thumb.getAttribute('data-media-id');
+        const item = state.portfolio.find((m) => m.id === id);
+        if (!item) return;
+        $('lightboxTitle').textContent = item.title;
+        $('lightboxDesc').textContent = item.caption || '';
+        $('lightboxMedia').innerHTML =
+          item.mediaType === 'video'
+            ? `<video src="${escapeHtml(item.url)}" controls autoplay playsinline></video>`
+            : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" />`;
+        $('lightboxModal').classList.remove('hidden');
+      });
+    });
+  }
+
+  function renderClientPortal(mobile, inquiries) {
+    $('clientPortalMobile').textContent = `+91 ${mobile}`;
+    $('clientPortalBox').classList.remove('hidden');
+    if (!$('inqMobile').value) $('inqMobile').value = mobile;
+
+    if (!inquiries || inquiries.length === 0) {
+      $('clientInquiriesList').innerHTML = `<p class="hint-text">Is number par abhi koi booking nahi mili. Upar step-by-step form se apni booking bhejein!</p>`;
+      return;
+    }
+
+    $('clientInquiriesList').innerHTML = inquiries
+      .map(
+        (inq) => `
+      <div class="client-inq-card">
+        <div class="inq-head">
+          <strong>${escapeHtml(inq.id)}</strong>
+          <span class="status-pill">${escapeHtml(inq.status)}</span>
+        </div>
+        <div class="hint-text">
+          <strong>Kya Karwana Hai:</strong> ${escapeHtml((inq.services || []).join(', '))}<br/>
+          <strong>Budget:</strong> ${escapeHtml(inq.budget)} &bull; <strong>Date:</strong> ${escapeHtml(inq.eventDate)}<br/>
+          <strong>Location:</strong> ${escapeHtml(inq.location)}
+        </div>
+        ${
+          (inq.replies || []).length > 0
+            ? inq.replies
+                .map(
+                  (r) => `
+              <div class="reply-bubble">
+                <strong>Oneclick.com Reply:</strong> ${escapeHtml(r.message)}
+              </div>
+            `
+                )
+                .join('')
+            : `<div class="hint-text" style="margin-top:8px;">Owner reply ka intezaar hai...</div>`
+        }
+      </div>
+    `
+      )
+      .join('');
+  }
+
+  async function restoreClientSession() {
+    if (!state.clientToken) return;
+    try {
+      const data = await api('/client/inquiries', {
+        headers: { Authorization: `Bearer ${state.clientToken}` }
+      });
+      state.clientMobile = data.mobile;
+      renderClientPortal(data.mobile, data.inquiries);
+    } catch {
+      state.clientToken = '';
+      localStorage.removeItem('onefilm_client_token');
+    }
+  }
+
+  // Wizard Step Navigation
+  $('nextToStep2').addEventListener('click', () => {
+    if (getSelectedServicesList().length === 0) {
+      showToast('Pehle select karein ki aapko kya karwana hai!');
+      return;
+    }
+    goToWizardStep(2);
+    setTimeout(() => $('inqLocation').focus(), 100);
+  });
+
+  $('nextToStep3').addEventListener('click', () => {
+    if (!$('inqLocation').value.trim()) {
+      showToast('Kripya batayein program / shoot kaha hai.');
+      $('inqLocation').focus();
+      return;
+    }
+    goToWizardStep(3);
+  });
+
+  $('nextToStep4').addEventListener('click', () => {
+    if (!$('inqMonth').value) {
+      showToast('Kripya program ka Month select karein.');
+      $('inqMonth').focus();
+      return;
+    }
+    goToWizardStep(4);
+  });
+
+  document.querySelectorAll('[data-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => goToWizardStep(Number(btn.getAttribute('data-goto'))));
+  });
+
+  $('wizardProgress').querySelectorAll('.wpill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const target = Number(pill.getAttribute('data-step'));
+      if (target > 1 && getSelectedServicesList().length === 0) {
+        showToast('Pehle Step 1 me batayein kya karwana hai.');
+        return;
+      }
+      if (target > 2 && !$('inqLocation').value.trim()) {
+        goToWizardStep(2);
+        showToast('Pehle Step 2 me batayein program kaha hai.');
+        return;
+      }
+      if (target > 3 && !$('inqMonth').value) {
+        goToWizardStep(3);
+        showToast('Pehle Step 3 me Month aur Year chunein.');
+        return;
+      }
+      goToWizardStep(target);
+    });
+  });
+
+  // Client Login Form (Mobile Only)
+  $('clientLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const mobile = $('loginMobileInput').value.trim();
+    try {
+      const data = await api('/client/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile })
+      });
+      state.clientToken = data.token;
+      state.clientMobile = data.mobile;
+      localStorage.setItem('onefilm_client_token', data.token);
+      localStorage.setItem('onefilm_client_mobile', data.mobile);
+      renderClientPortal(data.mobile, data.inquiries);
+      showToast(`Welcome +91 ${data.mobile}!`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('clientLogoutBtn').addEventListener('click', () => {
+    state.clientToken = '';
+    state.clientMobile = '';
+    localStorage.removeItem('onefilm_client_token');
+    localStorage.removeItem('onefilm_client_mobile');
+    $('clientPortalBox').classList.add('hidden');
+    $('loginMobileInput').value = '';
+    showToast('Client switched.');
+  });
+
+  $('navClientLoginBtn').addEventListener('click', () => {
+    $('client-login').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => $('loginMobileInput').focus(), 400);
+  });
+
+  // Budget Preset Chips
+  $('budgetPresets').querySelectorAll('.preset-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      $('budgetPresets').querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      $('inqBudget').value = chip.getAttribute('data-budget');
+    });
+  });
+
+  // Client Inquiry Submission
+  $('inquiryForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const services = getSelectedServicesList();
+    if (services.length === 0) {
+      goToWizardStep(1);
+      showToast('Kripya batayein kya karwana hai.');
+      return;
+    }
+    const location = $('inqLocation').value.trim();
+    if (!location) {
+      goToWizardStep(2);
+      showToast('Kripya location daalein.');
+      return;
+    }
+    const eventMonth = $('inqMonth').value;
+    const eventYear = $('inqYear').value;
+    const eventDay = $('inqDay').value;
+    if (!eventMonth || !eventYear) {
+      goToWizardStep(3);
+      showToast('Kripya Month aur Year select karein.');
+      return;
+    }
+    const budget = $('inqBudget').value.trim();
+    if (!budget) {
+      showToast('Kripya apna budget ya package batayein.');
+      $('inqBudget').focus();
+      return;
+    }
+
+    const payload = {
+      name: $('inqName').value.trim(),
+      mobile: $('inqMobile').value.trim(),
+      services,
+      budget,
+      eventDay,
+      eventMonth,
+      eventYear,
+      eventDate: getFormattedEventDate(),
+      location,
+      notes: $('inqNotes').value.trim(),
+      utm: state.utm
+    };
+
+    try {
+      $('submitInquiryBtn').disabled = true;
+      const data = await api('/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      trackMetaEvent('Lead', {
+        content_name: payload.services.join(', ')
+      });
+
+      state.clientToken = data.clientToken;
+      state.clientMobile = data.inquiry.mobile;
+      localStorage.setItem('onefilm_client_token', data.clientToken);
+      localStorage.setItem('onefilm_client_mobile', data.inquiry.mobile);
+
+      $('successWaBtn').href = data.whatsappUrl;
+      $('inquiryForm').classList.add('hidden');
+      $('wizardProgress').classList.add('hidden');
+      $('inquirySuccessBox').classList.remove('hidden');
+
+      await restoreClientSession();
+      showToast('Notification Oneclick.com Inbox me bhej diya gaya hai!');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      $('submitInquiryBtn').disabled = false;
+    }
+  });
+
+  $('submitAnotherBtn').addEventListener('click', () => {
+    $('inquiryForm').reset();
+    state.selectedServices.clear();
+    renderServiceCheckboxes();
+    $('budgetPresets').querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
+    $('inquirySuccessBox').classList.add('hidden');
+    $('inquiryForm').classList.remove('hidden');
+    $('wizardProgress').classList.remove('hidden');
+    goToWizardStep(1);
+  });
+
+  // Silver / Gold / Diamond Tier Tabs
+  $('partTabs').querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('partTabs').querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.activeTier = btn.getAttribute('data-tier');
+      renderServices();
+    });
+  });
+
+  // Portfolio Filters
+  $('portfolioFilters').querySelectorAll('.chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('portfolioFilters').querySelectorAll('.chip').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.portfolioFilter = btn.getAttribute('data-filter');
+      renderPortfolio();
+    });
+  });
+
+  // Modals Close
+  document.querySelectorAll('[data-close]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const target = el.getAttribute('data-close');
+      $(target).classList.add('hidden');
+      if (target === 'lightboxModal') $('lightboxMedia').innerHTML = '';
+    });
+  });
+
+  // ================= OWNER NOTIFICATION INBOX & ADMIN =================
+  function updateHeaderUnreadBadge(count) {
+    const badge = $('headerUnreadBadge');
+    if (!state.adminToken || !count) {
+      badge.classList.add('hidden');
+      badge.textContent = '0';
+    } else {
+      badge.textContent = String(count);
+      badge.classList.remove('hidden');
+    }
+  }
+
+  async function pollOwnerInbox() {
+    if (!state.adminToken) return;
+    try {
+      const summary = await api('/admin/inbox-summary', {
+        headers: { Authorization: `Bearer ${state.adminToken}` }
+      });
+      const unread = summary.unreadCount || 0;
+      updateHeaderUnreadBadge(unread);
+      if (state.lastUnreadCount !== null && unread > state.lastUnreadCount) {
+        const latest = summary.latestInquiry;
+        playNotificationChime();
+        const msg = latest
+          ? `New Client: ${latest.name} (${(latest.services || []).join(', ')}) — ${latest.location}`
+          : 'Nayi client inquiry inbox me aayi hai!';
+        showToast(`🔔 ${msg}`);
+        if (window.Notification && Notification.permission === 'granted') {
+          new Notification('Oneclick.com — New Lead Notification', { body: msg });
+        }
+        if (!$('adminModal').classList.contains('hidden')) {
+          await loadAdminDashboard();
+        }
+      }
+      state.lastUnreadCount = unread;
+    } catch {
+      // ignore transient poll error
+    }
+  }
+
+  function startInboxPolling() {
+    clearInterval(state.pollTimer);
+    if (!state.adminToken) return;
+    pollOwnerInbox();
+    state.pollTimer = setInterval(pollOwnerInbox, 10000);
+  }
+
+  function openAdminModal() {
+    $('adminModal').classList.remove('hidden');
+    if (state.adminToken) {
+      loadAdminDashboard();
+    } else {
+      $('adminLoginView').classList.remove('hidden');
+      $('adminDashboardView').classList.add('hidden');
+      $('adminLogoutBtn').classList.add('hidden');
+    }
+  }
+
+  $('openAdminBtn').addEventListener('click', openAdminModal);
+  $('footerAdminBtn').addEventListener('click', openAdminModal);
+
+  $('adminLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const data = await api('/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: $('adminPasswordInput').value })
+      });
+      state.adminToken = data.token;
+      localStorage.setItem('onefilm_admin_token', data.token);
+      $('adminPasswordInput').value = '';
+      await loadAdminDashboard();
+      startInboxPolling();
+      showToast('Owner Notification Inbox Unlocked!');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('adminLogoutBtn').addEventListener('click', () => {
+    state.adminToken = '';
+    state.lastUnreadCount = null;
+    clearInterval(state.pollTimer);
+    localStorage.removeItem('onefilm_admin_token');
+    updateHeaderUnreadBadge(0);
+    $('adminLoginView').classList.remove('hidden');
+    $('adminDashboardView').classList.add('hidden');
+    $('adminLogoutBtn').classList.add('hidden');
+    showToast('Owner logged out.');
+  });
+
+  async function loadAdminDashboard() {
+    try {
+      const data = await api('/admin/dashboard', {
+        headers: { Authorization: `Bearer ${state.adminToken}` }
+      });
+      state.adminData = data;
+      state.lastUnreadCount = data.unreadCount || 0;
+      updateHeaderUnreadBadge(state.lastUnreadCount);
+      $('adminLoginView').classList.add('hidden');
+      $('adminDashboardView').classList.remove('hidden');
+      $('adminLogoutBtn').classList.remove('hidden');
+      renderAdminLeads();
+      renderAdminMedia();
+      renderAdminSettings();
+    } catch {
+      state.adminToken = '';
+      localStorage.removeItem('onefilm_admin_token');
+      updateHeaderUnreadBadge(0);
+      $('adminLoginView').classList.remove('hidden');
+      $('adminDashboardView').classList.add('hidden');
+    }
+  }
+
+  document.querySelectorAll('.admin-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      const id = tab.getAttribute('data-atab');
+      document.querySelectorAll('.admin-tab-pane').forEach((p) => p.classList.add('hidden'));
+      $(`atab-${id}`).classList.remove('hidden');
+    });
+  });
+
+  $('markAllReadBtn').addEventListener('click', async () => {
+    try {
+      await api('/admin/inquiries/mark-all-read', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${state.adminToken}` }
+      });
+      await loadAdminDashboard();
+      showToast('All inbox notifications marked as read.');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('enableAlertsBtn').addEventListener('click', async () => {
+    playNotificationChime();
+    if (!window.Notification) {
+      showToast('Sound alert enabled in this tab!');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      new Notification('Oneclick.com Alerts Enabled', {
+        body: 'Nayi client inquiry aate hi aapko turant notification milega.'
+      });
+      showToast('Live browser notifications & sound enabled!');
+    } else {
+      showToast('Sound alert active; browser notification permission blocked hai.');
+    }
+  });
+
+  function renderAdminLeads() {
+    const allLeads = (state.adminData && state.adminData.inquiries) || [];
+    const unreadCount = allLeads.filter((i) => i.isRead === false).length;
+    $('leadCountBadge').textContent = allLeads.length;
+    $('unreadCountBadge').textContent = unreadCount;
+
+    const q = $('leadSearchInput').value.trim().toLowerCase();
+    const statusFilter = $('leadStatusFilter').value;
+
+    const filtered = allLeads.filter((inq) => {
+      if (statusFilter === 'unread' && inq.isRead !== false) return false;
+      if (statusFilter !== 'all' && statusFilter !== 'unread' && inq.status !== statusFilter) return false;
+      if (!q) return true;
+      const hay = `${inq.name} ${inq.mobile} ${inq.location} ${inq.eventDate} ${(inq.services || []).join(' ')} ${inq.budget}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      $('adminLeadsList').innerHTML = `<p class="hint-text">Inbox me abhi koi matching notification nahi hai.</p>`;
+      return;
+    }
+
+    $('adminLeadsList').innerHTML = filtered
+      .map((inq) => {
+        const isUnread = inq.isRead === false;
+        const defaultReply = `Namaste ${inq.name}! Oneclick.com se baat kar rahe hain. Aapki ${inq.services.join(', ')} inquiry (${inq.eventDate}, ${inq.location}, Budget: ${inq.budget}) mil gayi hai.`;
+        const utmText = inq.utm && inq.utm.utm_source ? `📣 Ad: ${inq.utm.utm_source} ${inq.utm.utm_campaign || ''}` : 'Direct Website';
+        return `
+          <div class="lead-card ${isUnread ? 'unread-lead' : ''}" data-inq-id="${escapeHtml(inq.id)}">
+            <div class="lead-top">
+              <div>
+                <strong>${escapeHtml(inq.name)}</strong> &bull; <span class="gold">+91 ${escapeHtml(inq.mobile)}</span>
+                ${isUnread ? '<span class="new-notif-badge">New</span>' : ''}
+                <span class="meta-tag" style="margin-left:8px;">${escapeHtml(utmText)}</span>
+              </div>
+              <select class="lead-status-select" data-id="${escapeHtml(inq.id)}" style="width:auto;">
+                ${['New', 'Contacted', 'Confirmed', 'Completed']
+                  .map((st) => `<option value="${st}" ${inq.status === st ? 'selected' : ''}>${st}</option>`)
+                  .join('')}
+              </select>
+            </div>
+
+            <div class="lead-meta-grid">
+              <div><strong>Kya Karwana Hai:</strong> ${escapeHtml((inq.services || []).join(', '))}</div>
+              <div><strong>Budget / Package:</strong> ${escapeHtml(inq.budget)}</div>
+              <div><strong>Date (Month/Year):</strong> ${escapeHtml(inq.eventDate)}</div>
+              <div><strong>Kaha Hai:</strong> ${escapeHtml(inq.location)}</div>
+            </div>
+            ${inq.notes ? `<p class="hint-text" style="margin-bottom:10px;"><strong>Note:</strong> ${escapeHtml(inq.notes)}</p>` : ''}
+
+            <div class="lead-actions">
+              <a href="${telLink(inq.mobile)}" class="btn btn-call btn-sm">📞 1-Click Call Client</a>
+              <a href="${waLink(inq.mobile, defaultReply)}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">💬 1-Click WhatsApp Reply</a>
+              ${
+                isUnread
+                  ? `<button type="button" class="btn btn-ghost btn-sm mark-read-btn" data-id="${escapeHtml(inq.id)}">✓ Mark Read</button>`
+                  : ''
+              }
+              <button type="button" class="btn btn-danger btn-sm delete-lead-btn" data-id="${escapeHtml(inq.id)}">Delete</button>
+            </div>
+
+            <div class="lead-reply-box">
+              <input type="text" class="reply-input" placeholder="Client ko website portal par message reply likhein..." />
+              <button type="button" class="btn btn-outline-gold btn-sm send-reply-btn" data-id="${escapeHtml(inq.id)}" data-mobile="${escapeHtml(inq.mobile)}">Send Website Reply</button>
+              <button type="button" class="btn btn-wa btn-sm send-reply-wa-btn" data-id="${escapeHtml(inq.id)}" data-mobile="${escapeHtml(inq.mobile)}">Reply + Open WhatsApp</button>
+            </div>
+
+            ${(inq.replies || [])
+              .map(
+                (r) => `
+              <div class="reply-bubble">
+                <strong>Sent Reply:</strong> ${escapeHtml(r.message)}
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      })
+      .join('');
+
+    document.querySelectorAll('.mark-read-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await api(`/admin/inquiries/${btn.getAttribute('data-id')}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${state.adminToken}`
+            },
+            body: JSON.stringify({ isRead: true })
+          });
+          await loadAdminDashboard();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+
+    document.querySelectorAll('.lead-status-select').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        try {
+          await api(`/admin/inquiries/${sel.getAttribute('data-id')}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${state.adminToken}`
+            },
+            body: JSON.stringify({ status: sel.value, isRead: true })
+          });
+          await loadAdminDashboard();
+          showToast('Lead status updated');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+
+    document.querySelectorAll('.delete-lead-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await api(`/admin/inquiries/${btn.getAttribute('data-id')}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${state.adminToken}` }
+          });
+          await loadAdminDashboard();
+          showToast('Lead deleted');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+
+    async function handleReply(btn, alsoOpenWa) {
+      const card = btn.closest('.lead-card');
+      const input = card.querySelector('.reply-input');
+      const message = input.value.trim();
+      if (!message) {
+        showToast('Pehle reply message likhein.');
+        return;
+      }
+      const id = btn.getAttribute('data-id');
+      const mobile = btn.getAttribute('data-mobile');
+      try {
+        await api(`/admin/inquiries/${id}/reply`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${state.adminToken}`
+          },
+          body: JSON.stringify({ message, status: 'Contacted' })
+        });
+        if (alsoOpenWa) {
+          window.open(waLink(mobile, message), '_blank', 'noopener');
+        }
+        await loadAdminDashboard();
+        showToast('Reply saved for client!');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    document.querySelectorAll('.send-reply-btn').forEach((b) => b.addEventListener('click', () => handleReply(b, false)));
+    document.querySelectorAll('.send-reply-wa-btn').forEach((b) => b.addEventListener('click', () => handleReply(b, true)));
+  }
+
+  $('leadSearchInput').addEventListener('input', renderAdminLeads);
+  $('leadStatusFilter').addEventListener('change', renderAdminLeads);
+
+  function renderAdminMedia() {
+    const media = (state.adminData && state.adminData.portfolio) || [];
+    $('adminMediaGrid').innerHTML = media
+      .map(
+        (m) => `
+      <div class="admin-media-card">
+        ${
+          m.mediaType === 'video'
+            ? `<video src="${escapeHtml(m.url)}" muted preload="metadata"></video>`
+            : `<img src="${escapeHtml(m.url)}" alt="${escapeHtml(m.title)}" />`
+        }
+        <div class="admin-media-info">
+          <strong>${escapeHtml(m.title)}</strong>
+          <span class="hint-text">${escapeHtml(m.category)}</span>
+          <button type="button" class="btn btn-danger btn-xs delete-media-btn" data-id="${escapeHtml(m.id)}">Remove</button>
+        </div>
+      </div>
+    `
+      )
+      .join('');
+
+    document.querySelectorAll('.delete-media-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await api(`/admin/media/${btn.getAttribute('data-id')}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${state.adminToken}` }
+          });
+          await loadBootstrap();
+          await loadAdminDashboard();
+          showToast('Portfolio item removed.');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  }
+
+  $('adminUploadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('title', $('upTitle').value.trim());
+    formData.append('part', $('upPart').value);
+    formData.append('category', $('upCategory').value);
+    formData.append('caption', $('upCaption').value.trim());
+    formData.append('externalUrl', $('upExternalUrl').value.trim());
+    const file = $('upFile').files[0];
+    if (file) {
+      formData.append('file', file);
+      formData.append('mediaType', file.type.startsWith('video/') ? 'video' : 'photo');
+    } else {
+      formData.append('mediaType', 'video');
+    }
+
+    try {
+      $('uploadSubmitBtn').disabled = true;
+      $('uploadSubmitBtn').textContent = 'Uploading...';
+      await api('/admin/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${state.adminToken}` },
+        body: formData
+      });
+      $('adminUploadForm').reset();
+      await loadBootstrap();
+      await loadAdminDashboard();
+      showToast('Photo/Video showcase me publish ho gaya!');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      $('uploadSubmitBtn').disabled = false;
+      $('uploadSubmitBtn').textContent = 'Upload to Client Showcase';
+    }
+  });
+
+  function renderAdminSettings() {
+    const s = (state.adminData && state.adminData.settings) || {};
+    const services = (state.adminData && state.adminData.services) || [];
+    $('setWaNumber').value = s.whatsappNumber || '8840886358';
+    $('setPixelId').value = s.metaPixelId || '';
+    $('metaAdUtmUrl').value = `${window.location.origin}/?utm_source=meta&utm_medium=paid_social&utm_campaign=oneclick_leads`;
+
+    $('adminServicesEditor').innerHTML = services
+      .map(
+        (svc) => `
+      <div class="svc-edit-row" data-svc-id="${escapeHtml(svc.id)}">
+        <strong>${escapeHtml(svc.name)}</strong>
+        <input type="text" class="svc-turnaround-inp" value="${escapeHtml(svc.turnaround)}" placeholder="Delivery Timeline" />
+        <input type="text" class="svc-desc-inp" value="${escapeHtml(svc.description)}" placeholder="Description" />
+      </div>
+    `
+      )
+      .join('');
+  }
+
+  $('copyMetaUrlBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('metaAdUtmUrl').value);
+      showToast('Meta Ad UTM Link copied!');
+    } catch {
+      $('metaAdUtmUrl').select();
+      document.execCommand('copy');
+      showToast('Meta Ad UTM Link copied!');
+    }
+  });
+
+  $('adminSettingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const services = Array.from(document.querySelectorAll('.svc-edit-row')).map((row) => ({
+      id: row.getAttribute('data-svc-id'),
+      turnaround: row.querySelector('.svc-turnaround-inp').value.trim(),
+      description: row.querySelector('.svc-desc-inp').value.trim()
+    }));
+
+    try {
+      await api('/admin/settings', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${state.adminToken}`
+        },
+        body: JSON.stringify({
+          whatsappNumber: $('setWaNumber').value.trim(),
+          metaPixelId: $('setPixelId').value.trim(),
+          newPassword: $('setNewPassword').value.trim(),
+          services
+        })
+      });
+      $('setNewPassword').value = '';
+      await loadBootstrap();
+      await loadAdminDashboard();
+      showToast('Settings & Services saved!');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  // Init
+  populateDaySelect();
+  captureUtm();
+  loadBootstrap()
+    .then(() => {
+      restoreClientSession();
+      if (state.adminToken) startInboxPolling();
+    })
+    .catch((err) => showToast(err.message));
+})();
