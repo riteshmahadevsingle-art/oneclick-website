@@ -2,6 +2,8 @@ FROM ruby:3.2-alpine
 
 WORKDIR /app
 
+RUN gem install webrick --no-document
+
 COPY server.rb ./
 COPY public ./public
 
