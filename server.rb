@@ -101,9 +101,9 @@ def default_db
         'turnaround' => '5–7 Days Delivery',
         'description' => 'Outdoor / Destination couple storytelling shoot — Silver, Gold aur Diamond teeno packages me available.',
         'packages' => {
-          'silver' => ['Half-Day Local Shoot', '25 Edited Photos', '1 Short Reel'],
-          'gold' => ['Full-Day Concept Shoot', '50+ Retouched Photos', '1 Cinematic Teaser + 2 Reels'],
-          'diamond' => ['Destination / Multi-Outfit Shoot', '80+ Signature Photos + Drone', 'Full 4K Film + Teaser + 4 Reels']
+          'silver' => ['Half-Day Local Shoot', '25 Edited Photos + 1 Short Reel', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['Full-Day Concept Shoot', '50+ Retouched Photos + Teaser + 2 Reels', 'Free Save-the-Date Motion Invite + 7% Half-Advance Off'],
+          'diamond' => ['Destination / Multi-Outfit + Drone', '80+ Signature Photos + 4K Film + 4 Reels', 'Free BTS Reel + 8% Half-Advance Off + VIP Priority']
         }
       },
       {
@@ -113,9 +113,9 @@ def default_db
         'turnaround' => '15–20 Days Delivery',
         'description' => 'Shadi ki har rasam aur emotion ki complete coverage — Silver, Gold aur Diamond packages me.',
         'packages' => {
-          'silver' => ['Traditional Photo + Video', 'All Main Rituals Coverage', 'Full Edited Gallery Link'],
-          'gold' => ['Candid + Traditional + Cinematic', 'Couple Portraits & Highlight Film', 'Teaser + 2 Wedding Reels'],
-          'diamond' => ['Full Cinema Crew + Drone', '4K Wedding Film + Candid Book', 'Same-Day / Next-Day Express Reels']
+          'silver' => ['Traditional Photo + Video Coverage', 'All Main Rituals + Edited Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['Candid + Traditional + Cinematic Film', 'Couple Portraits + Teaser + 2 Reels', 'Free Family Portrait Frame Pack + 7% Half-Advance Off'],
+          'diamond' => ['Full Cinema Crew + Drone + Candid Book', '4K Wedding Film + Next-Day Express Reels', 'Complimentary Haldi/Mehendi Reel + 8% Half-Advance Off']
         }
       },
       {
@@ -125,9 +125,9 @@ def default_db
         'turnaround' => '4–5 Days Delivery',
         'description' => 'Shadi ke baad relaxed golden-hour couple portraits aur romantic film — 3 packages me.',
         'packages' => {
-          'silver' => ['2 Hr Couple Portrait Session', '20 Edited Photos', '1 Highlight Reel'],
-          'gold' => ['Half-Day Golden Hour Shoot', '40+ Color-Graded Photos', 'Romantic Mini Film + 2 Reels'],
-          'diamond' => ['Full-Day Location Shoot', '60+ Editorial Photos + Drone', '4K Couple Film + 3 Reels']
+          'silver' => ['2 Hr Couple Portrait Session', '20 Edited Photos + 1 Highlight Reel', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['Half-Day Golden Hour Shoot', '40+ Color-Graded Photos + Mini Film + 2 Reels', 'Free WhatsApp Status Pack + 7% Half-Advance Off'],
+          'diamond' => ['Full-Day Location Shoot + Drone', '60+ Editorial Photos + 4K Film + 3 Reels', 'Complimentary Couple Poster Edits + 8% Half-Advance Off']
         }
       },
       {
@@ -137,9 +137,9 @@ def default_db
         'turnaround' => '4–6 Days Delivery',
         'description' => 'Engagement ring exchange, couple entry aur family celebration — Silver, Gold & Diamond options.',
         'packages' => {
-          'silver' => ['Stage & Ring Exchange Photos', 'Family Portraits', 'Full Event Digital Gallery'],
-          'gold' => ['Candid + Traditional Coverage', 'Couple Entry Highlights', '1–2 Min Highlight Reel'],
-          'diamond' => ['Candid + 4K Cinematic Team', 'Drone / Gimbal Coverage', 'Full Film + 3 Express Reels']
+          'silver' => ['Stage & Ring Exchange Photos', 'Family Portraits + Digital Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['Candid + Traditional Coverage', 'Couple Entry + 1–2 Min Highlight Reel', 'Free 1 Express Entry Reel + 7% Half-Advance Off'],
+          'diamond' => ['Candid + 4K Cinematic + Gimbal Crew', 'Full Film + 3 Express Reels', 'Priority 48-Hr Sneak Peek + 8% Half-Advance Off']
         }
       },
       {
@@ -149,9 +149,9 @@ def default_db
         'turnaround' => '3–5 Days Delivery',
         'description' => 'Portrait, couple, fashion aur family photoshoot — Silver, Gold aur Diamond packages.',
         'packages' => {
-          'silver' => ['1–2 Hr Outdoor / Studio Session', '15 Retouched Photos', 'Online Gallery Delivery'],
-          'gold' => ['Half-Day Multi-Look Photoshoot', '35+ Color-Graded Photos', '1 BTS Reel Included'],
-          'diamond' => ['Full-Day Creative Editorial', '60+ Magazine-Style Retouches', 'Lighting Setup + 2 Reels']
+          'silver' => ['1–2 Hr Outdoor / Studio Session', '15 Retouched Photos + Online Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['Half-Day Multi-Look Photoshoot', '35+ Color-Graded Photos + 1 BTS Reel', 'Free Extra Outfit Look + 7% Half-Advance Off'],
+          'diamond' => ['Full-Day Creative Editorial + Lighting', '60+ Magazine Retouches + 2 Reels', 'Priority Skin-Tone Retouch + 8% Half-Advance Off']
         }
       },
       {
@@ -161,9 +161,9 @@ def default_db
         'turnaround' => '5 Days Delivery',
         'description' => 'Bina pose diye asli hasi aur real emotions ka documentary-style capture — 3 packages me.',
         'packages' => {
-          'silver' => ['Single Candid Photographer', '50+ Candid Edits', 'Prime Lens Storytelling'],
-          'gold' => ['Extended Rituals Coverage', '100+ Signature Candid Frames', 'Couple & Family Highlights'],
-          'diamond' => ['Dual Candid + Portrait Team', 'Full-Event Unscripted Gallery', 'Priority 48-Hr Sneak Peek']
+          'silver' => ['Single Candid Photographer', '50+ Candid Edits + Prime Lens', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['Extended Rituals Coverage', '100+ Signature Candid Frames', 'Free Couple Highlight Collage + 7% Half-Advance Off'],
+          'diamond' => ['Dual Candid + Portrait Team', 'Full-Event Unscripted Gallery', 'Priority 48-Hr Sneak Peek + 8% Half-Advance Off']
         }
       },
       {
@@ -173,9 +173,9 @@ def default_db
         'turnaround' => '10–14 Days Delivery',
         'description' => '4K gimbal stabilized video, slow-motion aur cinema color grading — Silver, Gold & Diamond.',
         'packages' => {
-          'silver' => ['1 Gimbal Cinematographer', '2–3 Min Highlight Film', 'Clean Music & Color Grade'],
-          'gold' => ['4K Slow-Motion + Sound Bites', '4–6 Min Story Film', 'Teaser + 2 Reels'],
-          'diamond' => ['Multi-Cam 4K Cinema + Drone', 'Full Feature Film + Trailer', 'Master Color Grade + 4 Reels']
+          'silver' => ['1 Gimbal Cinematographer', '2–3 Min Highlight Film + Color Grade', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['4K Slow-Motion + Sound Bites', '4–6 Min Story Film + Teaser + 2 Reels', 'Free Audio Mastering + 7% Half-Advance Off'],
+          'diamond' => ['Multi-Cam 4K Cinema + Drone', 'Full Feature Film + Trailer + 4 Reels', 'Master Cinema LUT + 8% Half-Advance Off']
         }
       },
       {
@@ -185,9 +185,9 @@ def default_db
         'turnaround' => '24–48 Hrs Delivery',
         'description' => 'Trending 9:16 vertical Instagram Reels shooting & beat-synced editing — 3 packages me.',
         'packages' => {
-          'silver' => ['Single Reel Shoot & Edit', 'Trending Audio Beat-Sync', '48 Hr Delivery'],
-          'gold' => ['3 Reels Bundle (Shoot + Edit)', 'Dynamic Transitions & Grading', '24 Hr Fast Turnaround'],
-          'diamond' => ['Full Event Reel Creator Pack', '5+ Live / Same-Day Reels', '4K Vertical Master Cuts']
+          'silver' => ['Single Reel Shoot & Edit', 'Trending Audio Beat-Sync (48 Hr)', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['3 Reels Bundle (Shoot + Edit)', 'Dynamic Transitions (24 Hr Fast Cut)', 'Free Custom Cover Thumbnails + 7% Half-Advance Off'],
+          'diamond' => ['Full Event Reel Creator Pack', '5+ Live / Same-Day 4K Reels', 'Free Raw Clips Backup + 8% Half-Advance Off']
         }
       },
       {
@@ -197,9 +197,9 @@ def default_db
         'turnaround' => '24 Hrs Express Delivery',
         'description' => 'Showroom se nayi car delivery ke liye luxury slow-motion reel & family moments — 3 packages.',
         'packages' => {
-          'silver' => ['Showroom Unveiling Reel', 'Key Handover & Family Shots', '24 Hr Express Edit'],
-          'gold' => ['4K Gimbal + Interior Details', '2 Reels (Unveiling + Drive)', 'Edited Delivery Photos'],
-          'diamond' => ['Luxury Cinema + Rolling Shots', '3 Reels + 20 Edited Photos', 'Same-Day Priority Delivery']
+          'silver' => ['Showroom Unveiling Reel', 'Key Handover & Family Shots (24 Hr)', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['4K Gimbal + Interior Detail Shots', '2 Reels + Edited Delivery Photos', 'Free Family Welcome Reel + 7% Half-Advance Off'],
+          'diamond' => ['Luxury Cinema + Rolling Road Shots', '3 Reels + 20 Edited Photos (Same Day)', 'Free Slow-Mo Key Reveal + 8% Half-Advance Off']
         }
       },
       {
@@ -209,9 +209,9 @@ def default_db
         'turnaround' => '3–4 Days Delivery',
         'description' => 'Birthday, Anniversary, Haldi/Mehendi, Corporate & Private Events — Silver, Gold & Diamond.',
         'packages' => {
-          'silver' => ['Half-Day Photo Coverage', 'All Decor & Cake/Stage Clicks', 'Digital Gallery'],
-          'gold' => ['Photo + Short Highlight Reel', 'Candid Guest Moments', '48 Hr Social Media Pack'],
-          'diamond' => ['Full-Day Photo + 4K Aftermovie', 'Multi-Reel Event Coverage', 'Priority Delivery']
+          'silver' => ['Half-Day Photo Coverage', 'Decor & Stage Clicks + Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
+          'gold' => ['Photo + Short Highlight Reel', 'Candid Guest Moments (48 Hr Pack)', 'Free Birthday/Event Story Reel + 7% Half-Advance Off'],
+          'diamond' => ['Full-Day Photo + 4K Aftermovie', 'Multi-Reel Event Coverage', 'Priority Delivery + 8% Half-Advance Off']
         }
       }
     ],
