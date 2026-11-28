@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#190e1c"/>
+      <stop offset="55%" stop-color="#271429"/>
+      <stop offset="100%" stop-color="#0b090f"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#e5b869" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="540" fill="url(#bg3)"/>
+  <rect width="800" height="540" fill="url(#glow3)"/>
+  <polygon points="375,180 375,260 445,220" fill="none" stroke="#d4af37" stroke-width="2"/>
+  <circle cx="400" cy="220" r="68" fill="none" stroke="#f5efe6" stroke-opacity="0.28" stroke-width="1.5"/>
+  <text x="400" y="330" text-anchor="middle" fill="#f5efe6" font-family="Georgia, serif" font-size="28" letter-spacing="4">REELS &amp; EVENT SHOOT</text>
+  <text x="400" y="362" text-anchor="middle" fill="#d4af37" font-family="sans-serif" font-size="14" letter-spacing="5">ONECLICK.COM • 24–48 HR DELIVERY</text>
+  <text x="400" y="475" text-anchor="middle" fill="#bfb4a2" font-family="sans-serif" font-size="13">Sample Preview — Upload your real shoots from Owner Panel</text>
+</svg>
