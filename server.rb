@@ -1,0 +1,793 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'webrick'
+require 'json'
+require 'securerandom'
+require 'digest'
+require 'openssl'
+require 'base64'
+require 'fileutils'
+require 'time'
+
+ROOT_DIR    = File.expand_path(__dir__)
+PUBLIC_DIR  = File.join(ROOT_DIR, 'public')
+DATA_DIR    = File.join(ROOT_DIR, 'data')
+UPLOADS_DIR = File.join(ROOT_DIR, 'uploads')
+DB_PATH     = File.join(DATA_DIR, 'db.json')
+
+FileUtils.mkdir_p(PUBLIC_DIR)
+FileUtils.mkdir_p(DATA_DIR)
+FileUtils.mkdir_p(UPLOADS_DIR)
+
+DB_MUTEX = Mutex.new
+
+ALLOWED_PHOTO_EXTS = %w[.jpg .jpeg .png .webp .gif .avif].freeze
+ALLOWED_VIDEO_EXTS = %w[.mp4 .mov .webm .m4v].freeze
+ALLOWED_EXTS       = (ALLOWED_PHOTO_EXTS + ALLOWED_VIDEO_EXTS).freeze
+
+def sha256_hex(str)
+  Digest::SHA256.hexdigest(str.to_s)
+end
+
+def default_db
+  default_pass = ENV['ADMIN_PASSWORD'] && !ENV['ADMIN_PASSWORD'].empty? ? ENV['ADMIN_PASSWORD'] : 'onefilm2026'
+  {
+    'settings' => {
+      'brandName' => 'Oneclick.com',
+      'tagline' => 'Freelance Photography & Cinematic Video Editing',
+      'whatsappNumber' => '8840886358',
+      'countryCode' => '91',
+      'metaPixelId' => ENV['META_PIXEL_ID'].to_s,
+      'ownerName' => 'Oneclick Studio',
+      'city' => 'India (Available Worldwide)',
+      'adminPasswordHash' => sha256_hex(default_pass),
+      'sessionSecret' => SecureRandom.hex(32)
+    },
+    'workflow' => [
+      {
+        'step' => '01',
+        'title' => 'Requirement & Budget Planning',
+        'subtitle' => 'Kaam samajhna aur plan banana',
+        'description' => 'Aap apna event type, date, location aur budget share karte hain. Hum call ya WhatsApp par best package aur shot-list finalize karte hain.'
+      },
+      {
+        'step' => '02',
+        'title' => 'Shoot Day Execution',
+        'subtitle' => 'Candid + Cinematic capture',
+        'description' => 'Har ritual aur emotion ko natural lighting, 4K gimbal movement aur crisp portrait lenses ke saath capture kiya jata hai.'
+      },
+      {
+        'step' => '03',
+        'title' => 'Color Grading & Editing',
+        'subtitle' => 'Signature film look & reels',
+        'description' => 'Photos ki high-end retouching aur videos me emotional storytelling, licensed music aur beat-synced transitions add kiye jate hain.'
+      },
+      {
+        'step' => '04',
+        'title' => 'Fast Digital Delivery',
+        'subtitle' => 'On-time gallery & reels',
+        'description' => 'Instagram-ready reels 24–48 hrs me aur full HD/4K wedding film + photos private online link par deliver hote hain.'
+      }
+    ],
+    'parts' => [
+      {
+        'id' => 'part1',
+        'badge' => 'Part 01 / 03',
+        'title' => 'Wedding & Ceremonies',
+        'hindiTitle' => 'शादी और रस्में',
+        'description' => 'Pre-Wedding se lekar Ring Ceremony, Wedding aur Post-Wedding tak har khaas rasam ki complete coverage.'
+      },
+      {
+        'id' => 'part2',
+        'badge' => 'Part 02 / 03',
+        'title' => 'Photography & Film Styles',
+        'hindiTitle' => 'फोटोग्राफी और सिनेमैटिक स्टाइल',
+        'description' => 'Classic Traditional Photography, natural Candid moments aur 4K Cinematic Wedding Films.'
+      },
+      {
+        'id' => 'part3',
+        'badge' => 'Part 03 / 03',
+        'title' => 'Reels & Event Shoots',
+        'hindiTitle' => 'रील्स और इवेंट शूट',
+        'description' => 'Trending Instagram Reels, fast-turnaround short edits aur Birthday, Corporate ya Private Event shoots.'
+      }
+    ],
+    'services' => [
+      {
+        'id' => 'pre-wedding',
+        'part' => 'part1',
+        'name' => 'Pre-Wedding',
+        'turnaround' => '5–7 Days Delivery',
+        'description' => 'Outdoor / Destination couple storytelling shoot — Silver, Gold aur Diamond teeno packages me available.',
+        'packages' => {
+          'silver' => ['Half-Day Local Shoot', '25 Edited Photos', '1 Short Reel'],
+          'gold' => ['Full-Day Concept Shoot', '50+ Retouched Photos', '1 Cinematic Teaser + 2 Reels'],
+          'diamond' => ['Destination / Multi-Outfit Shoot', '80+ Signature Photos + Drone', 'Full 4K Film + Teaser + 4 Reels']
+        }
+      },
+      {
+        'id' => 'wedding',
+        'part' => 'part1',
+        'name' => 'Wedding',
+        'turnaround' => '15–20 Days Delivery',
+        'description' => 'Shadi ki har rasam aur emotion ki complete coverage — Silver, Gold aur Diamond packages me.',
+        'packages' => {
+          'silver' => ['Traditional Photo + Video', 'All Main Rituals Coverage', 'Full Edited Gallery Link'],
+          'gold' => ['Candid + Traditional + Cinematic', 'Couple Portraits & Highlight Film', 'Teaser + 2 Wedding Reels'],
+          'diamond' => ['Full Cinema Crew + Drone', '4K Wedding Film + Candid Book', 'Same-Day / Next-Day Express Reels']
+        }
+      },
+      {
+        'id' => 'post-wedding',
+        'part' => 'part1',
+        'name' => 'Post-Wedding',
+        'turnaround' => '4–5 Days Delivery',
+        'description' => 'Shadi ke baad relaxed golden-hour couple portraits aur romantic film — 3 packages me.',
+        'packages' => {
+          'silver' => ['2 Hr Couple Portrait Session', '20 Edited Photos', '1 Highlight Reel'],
+          'gold' => ['Half-Day Golden Hour Shoot', '40+ Color-Graded Photos', 'Romantic Mini Film + 2 Reels'],
+          'diamond' => ['Full-Day Location Shoot', '60+ Editorial Photos + Drone', '4K Couple Film + 3 Reels']
+        }
+      },
+      {
+        'id' => 'ring-ceremony',
+        'part' => 'part1',
+        'name' => 'Ring Ceremony',
+        'turnaround' => '4–6 Days Delivery',
+        'description' => 'Engagement ring exchange, couple entry aur family celebration — Silver, Gold & Diamond options.',
+        'packages' => {
+          'silver' => ['Stage & Ring Exchange Photos', 'Family Portraits', 'Full Event Digital Gallery'],
+          'gold' => ['Candid + Traditional Coverage', 'Couple Entry Highlights', '1–2 Min Highlight Reel'],
+          'diamond' => ['Candid + 4K Cinematic Team', 'Drone / Gimbal Coverage', 'Full Film + 3 Express Reels']
+        }
+      },
+      {
+        'id' => 'photography',
+        'part' => 'part2',
+        'name' => 'Photoshoot',
+        'turnaround' => '3–5 Days Delivery',
+        'description' => 'Portrait, couple, fashion aur family photoshoot — Silver, Gold aur Diamond packages.',
+        'packages' => {
+          'silver' => ['1–2 Hr Outdoor / Studio Session', '15 Retouched Photos', 'Online Gallery Delivery'],
+          'gold' => ['Half-Day Multi-Look Photoshoot', '35+ Color-Graded Photos', '1 BTS Reel Included'],
+          'diamond' => ['Full-Day Creative Editorial', '60+ Magazine-Style Retouches', 'Lighting Setup + 2 Reels']
+        }
+      },
+      {
+        'id' => 'candid',
+        'part' => 'part2',
+        'name' => 'Candid',
+        'turnaround' => '5 Days Delivery',
+        'description' => 'Bina pose diye asli hasi aur real emotions ka documentary-style capture — 3 packages me.',
+        'packages' => {
+          'silver' => ['Single Candid Photographer', '50+ Candid Edits', 'Prime Lens Storytelling'],
+          'gold' => ['Extended Rituals Coverage', '100+ Signature Candid Frames', 'Couple & Family Highlights'],
+          'diamond' => ['Dual Candid + Portrait Team', 'Full-Event Unscripted Gallery', 'Priority 48-Hr Sneak Peek']
+        }
+      },
+      {
+        'id' => 'cinematic',
+        'part' => 'part2',
+        'name' => 'Cinematic',
+        'turnaround' => '10–14 Days Delivery',
+        'description' => '4K gimbal stabilized video, slow-motion aur cinema color grading — Silver, Gold & Diamond.',
+        'packages' => {
+          'silver' => ['1 Gimbal Cinematographer', '2–3 Min Highlight Film', 'Clean Music & Color Grade'],
+          'gold' => ['4K Slow-Motion + Sound Bites', '4–6 Min Story Film', 'Teaser + 2 Reels'],
+          'diamond' => ['Multi-Cam 4K Cinema + Drone', 'Full Feature Film + Trailer', 'Master Color Grade + 4 Reels']
+        }
+      },
+      {
+        'id' => 'reels',
+        'part' => 'part3',
+        'name' => 'Reels',
+        'turnaround' => '24–48 Hrs Delivery',
+        'description' => 'Trending 9:16 vertical Instagram Reels shooting & beat-synced editing — 3 packages me.',
+        'packages' => {
+          'silver' => ['Single Reel Shoot & Edit', 'Trending Audio Beat-Sync', '48 Hr Delivery'],
+          'gold' => ['3 Reels Bundle (Shoot + Edit)', 'Dynamic Transitions & Grading', '24 Hr Fast Turnaround'],
+          'diamond' => ['Full Event Reel Creator Pack', '5+ Live / Same-Day Reels', '4K Vertical Master Cuts']
+        }
+      },
+      {
+        'id' => 'car-delivery',
+        'part' => 'part3',
+        'name' => 'Car Delivery',
+        'turnaround' => '24 Hrs Express Delivery',
+        'description' => 'Showroom se nayi car delivery ke liye luxury slow-motion reel & family moments — 3 packages.',
+        'packages' => {
+          'silver' => ['Showroom Unveiling Reel', 'Key Handover & Family Shots', '24 Hr Express Edit'],
+          'gold' => ['4K Gimbal + Interior Details', '2 Reels (Unveiling + Drive)', 'Edited Delivery Photos'],
+          'diamond' => ['Luxury Cinema + Rolling Shots', '3 Reels + 20 Edited Photos', 'Same-Day Priority Delivery']
+        }
+      },
+      {
+        'id' => 'event-shoot',
+        'part' => 'part3',
+        'name' => 'Event Shoot',
+        'turnaround' => '3–4 Days Delivery',
+        'description' => 'Birthday, Anniversary, Haldi/Mehendi, Corporate & Private Events — Silver, Gold & Diamond.',
+        'packages' => {
+          'silver' => ['Half-Day Photo Coverage', 'All Decor & Cake/Stage Clicks', 'Digital Gallery'],
+          'gold' => ['Photo + Short Highlight Reel', 'Candid Guest Moments', '48 Hr Social Media Pack'],
+          'diamond' => ['Full-Day Photo + 4K Aftermovie', 'Multi-Reel Event Coverage', 'Priority Delivery']
+        }
+      }
+    ],
+    'portfolio' => [
+      {
+        'id' => 'sample-1',
+        'title' => 'Royal Golden Hour Pre-Wedding',
+        'part' => 'part1',
+        'category' => 'pre-wedding',
+        'mediaType' => 'photo',
+        'url' => '/samples/prewedding-sample.svg',
+        'caption' => 'Sample showcase — Replace or add your own shoots from Owner Admin Panel.',
+        'isSample' => true,
+        'createdAt' => Time.now.utc.iso8601
+      },
+      {
+        'id' => 'sample-2',
+        'title' => 'Candid Emotions & Cinematic Frames',
+        'part' => 'part2',
+        'category' => 'candid',
+        'mediaType' => 'photo',
+        'url' => '/samples/candid-sample.svg',
+        'caption' => 'Sample showcase — Upload your real wedding & candid photos anytime.',
+        'isSample' => true,
+        'createdAt' => Time.now.utc.iso8601
+      },
+      {
+        'id' => 'sample-3',
+        'title' => 'Beat-Synced Reels & Event Highlights',
+        'part' => 'part3',
+        'category' => 'reels',
+        'mediaType' => 'photo',
+        'url' => '/samples/reels-sample.svg',
+        'caption' => 'Sample showcase — Upload MP4 videos & reels directly as owner.',
+        'isSample' => true,
+        'createdAt' => Time.now.utc.iso8601
+      }
+    ],
+    'inquiries' => []
+  }
+end
+
+def load_db
+  DB_MUTEX.synchronize do
+    unless File.exist?(DB_PATH)
+      data = default_db
+      File.write(DB_PATH, JSON.pretty_generate(data))
+      return data
+    end
+    JSON.parse(File.read(DB_PATH, encoding: 'UTF-8'))
+  end
+end
+
+def save_db(data)
+  DB_MUTEX.synchronize do
+    tmp_path = "#{DB_PATH}.tmp"
+    File.write(tmp_path, JSON.pretty_generate(data))
+    File.rename(tmp_path, DB_PATH)
+  end
+end
+
+def normalize_mobile(raw)
+  digits = raw.to_s.gsub(/\D/, '')
+  digits = digits[-10, 10] if digits.length > 10
+  digits
+end
+
+def valid_mobile?(digits)
+  digits.is_a?(String) && digits.match?(/\A\d{10}\z/)
+end
+
+def sign_token(payload_hash, secret)
+  payload_json = JSON.generate(payload_hash)
+  encoded      = Base64.urlsafe_encode64(payload_json, padding: false)
+  sig          = OpenSSL::HMAC.hexdigest('SHA256', secret, encoded)
+  "#{encoded}.#{sig}"
+end
+
+def verify_token(token, secret)
+  return nil if token.nil? || token.empty?
+  parts = token.to_s.split('.', 2)
+  return nil unless parts.length == 2
+  encoded, sig = parts
+  expected_sig = OpenSSL::HMAC.hexdigest('SHA256', secret, encoded)
+  return nil unless Rack_secure_compare(sig, expected_sig)
+  payload = JSON.parse(Base64.urlsafe_decode64(encoded))
+  return nil if payload['exp'].to_i < Time.now.to_i
+  payload
+rescue StandardError
+  nil
+end
+
+def Rack_secure_compare(a, b)
+  return false unless a.bytesize == b.bytesize
+  l = a.unpack('C*')
+  r = b.unpack('C*')
+  res = 0
+  l.zip(r) { |x, y| res |= x ^ y }
+  res.zero?
+end
+
+def extract_bearer_token(req)
+  auth = req['Authorization'] || req['authorization'] || ''
+  return auth.sub(/\ABearer\s+/i, '').strip if auth.match?(/\ABearer\s+/i)
+  nil
+end
+
+def json_response(res, status, data)
+  res.status = status
+  res['Content-Type'] = 'application/json; charset=utf-8'
+  res['Cache-Control'] = 'no-store'
+  res.body = JSON.generate(data)
+end
+
+def parse_json_body(req)
+  body = req.body.to_s
+  return {} if body.strip.empty?
+  JSON.parse(body)
+rescue JSON::ParserError
+  nil
+end
+
+def build_whatsapp_url(number, country_code, text)
+  clean = number.to_s.gsub(/\D/, '')
+  full = clean.length == 10 ? "#{country_code}#{clean}" : clean
+  encoded = URI.encode_www_form_component(text.to_s)
+  "https://wa.me/#{full}?text=#{encoded}"
+end
+
+def sanitize_filename(name)
+  base = File.basename(name.to_s)
+  base.gsub(/[^a-zA-Z0-9._-]/, '_')[0, 80]
+end
+
+def serve_static_file(req, res, base_dir, rel_path)
+  clean = rel_path.to_s.sub(%r{\A/+}, '')
+  clean = 'index.html' if clean.empty?
+  full_path = File.expand_path(clean, base_dir)
+  base_expanded = File.expand_path(base_dir)
+  unless full_path == base_expanded || full_path.start_with?(base_expanded + File::SEPARATOR)
+    res.status = 403
+    res.body = 'Forbidden'
+    return
+  end
+  full_path = File.join(full_path, 'index.html') if File.directory?(full_path)
+  unless File.file?(full_path)
+    res.status = 404
+    res.body = 'Not Found'
+    return
+  end
+
+  ext = File.extname(full_path).delete('.').downcase
+  mime = WEBrick::HTTPUtils::DefaultMimeTypes[ext] || 'application/octet-stream'
+  mime = "#{mime}; charset=utf-8" if %w[html css js svg json txt].include?(ext)
+  size = File.size(full_path)
+  res['Content-Type'] = mime
+  res['Accept-Ranges'] = 'bytes'
+
+  range = req['Range']
+  if range && range =~ /\Abytes=(\d*)-(\d*)\z/
+    start_pos = Regexp.last_match(1).empty? ? 0 : Regexp.last_match(1).to_i
+    end_pos   = Regexp.last_match(2).empty? ? size - 1 : [Regexp.last_match(2).to_i, size - 1].min
+    if start_pos <= end_pos && start_pos < size
+      len = end_pos - start_pos + 1
+      res.status = 206
+      res['Content-Range'] = "bytes #{start_pos}-#{end_pos}/#{size}"
+      res['Content-Length'] = len.to_s
+      res.body = File.open(full_path, 'rb') { |f| f.seek(start_pos); f.read(len) }
+      return
+    end
+  end
+
+  res.status = 200
+  res['Content-Length'] = size.to_s
+  res.body = File.binread(full_path)
+end
+
+port = Integer(ENV['PORT'] || 8080)
+server = WEBrick::HTTPServer.new(
+  Port: port,
+  BindAddress: '0.0.0.0',
+  AccessLog: [],
+  Logger: WEBrick::Log.new($stdout, WEBrick::Log::INFO)
+)
+
+# Serve static frontend without sendfile
+server.mount_proc('/') do |req, res|
+  serve_static_file(req, res, PUBLIC_DIR, req.path)
+end
+
+# Serve uploaded photos & videos with Range support without sendfile
+server.mount_proc('/uploads') do |req, res|
+  rel = req.path.sub(%r{\A/uploads/?}, '')
+  serve_static_file(req, res, UPLOADS_DIR, rel)
+end
+
+class ApiServlet < WEBrick::HTTPServlet::AbstractServlet
+  def initialize(server, handler)
+    super(server)
+    @handler = handler
+  end
+
+  def service(req, res)
+    @handler.call(req, res)
+  end
+end
+
+# API Router (supports GET, POST, PUT, PATCH, DELETE)
+api_handler = proc do |req, res|
+  path = req.path.sub(%r{\A/api}, '')
+  path = '/' if path.empty?
+  method = req.request_method
+
+  db = load_db
+  settings = db['settings']
+
+  begin
+    # 1. Public bootstrap data (never exposes inquiries or adminPasswordHash)
+    if method == 'GET' && path == '/bootstrap'
+      public_settings = {
+        'brandName' => settings['brandName'],
+        'tagline' => settings['tagline'],
+        'whatsappNumber' => settings['whatsappNumber'],
+        'countryCode' => settings['countryCode'],
+        'metaPixelId' => settings['metaPixelId'],
+        'ownerName' => settings['ownerName'],
+        'city' => settings['city']
+      }
+      public_services = db['services'].map { |s| s.reject { |k, _| %w[price unit].include?(k) } }
+      json_response(res, 200, {
+        'settings' => public_settings,
+        'workflow' => db['workflow'],
+        'parts' => db['parts'],
+        'services' => public_services,
+        'portfolio' => db['portfolio'].reverse
+      })
+
+    # 2. Client Login using ONLY Mobile Number
+    elsif method == 'POST' && path == '/client/login'
+      body = parse_json_body(req)
+      if body.nil?
+        json_response(res, 400, { 'error' => 'Invalid JSON' })
+      else
+        mobile = normalize_mobile(body['mobile'])
+        unless valid_mobile?(mobile)
+          json_response(res, 400, { 'error' => 'Kripya sahi 10-digit mobile number daalein.' })
+          next
+        end
+        token = sign_token({ 'role' => 'client', 'mobile' => mobile, 'exp' => Time.now.to_i + 86_400 * 30 }, settings['sessionSecret'])
+        client_inquiries = db['inquiries'].select { |inq| inq['mobile'] == mobile }.reverse
+        json_response(res, 200, {
+          'token' => token,
+          'mobile' => mobile,
+          'inquiries' => client_inquiries
+        })
+      end
+
+    # 3. Client get own inquiries (with client token)
+    elsif method == 'GET' && path == '/client/inquiries'
+      payload = verify_token(extract_bearer_token(req), settings['sessionSecret'])
+      if payload.nil? || payload['role'] != 'client'
+        json_response(res, 401, { 'error' => 'Client login required' })
+      else
+        mobile = payload['mobile']
+        client_inquiries = db['inquiries'].select { |inq| inq['mobile'] == mobile }.reverse
+        json_response(res, 200, { 'mobile' => mobile, 'inquiries' => client_inquiries })
+      end
+
+    # 4. Submit Client Inquiry / Booking Form
+    elsif method == 'POST' && path == '/inquiries'
+      body = parse_json_body(req)
+      if body.nil?
+        json_response(res, 400, { 'error' => 'Invalid JSON' })
+        next
+      end
+
+      mobile = normalize_mobile(body['mobile'])
+      unless valid_mobile?(mobile)
+        json_response(res, 400, { 'error' => 'Sahi 10-digit mobile number zaroori hai.' })
+        next
+      end
+
+      services = Array(body['services']).map(&:to_s).reject(&:empty?)
+      if services.empty?
+        json_response(res, 400, { 'error' => 'Kam se kam ek service select karein (kya karwana hai).' })
+        next
+      end
+
+      budget     = body['budget'].to_s.strip
+      event_day  = body['eventDay'].to_s.strip
+      event_mon  = body['eventMonth'].to_s.strip
+      event_yr   = body['eventYear'].to_s.strip
+      date       = body['eventDate'].to_s.strip
+      if date.empty? && (!event_mon.empty? || !event_yr.empty?)
+        date = [event_day, event_mon, event_yr].reject(&:empty?).join(' ')
+      end
+      location   = body['location'].to_s.strip
+      name       = body['name'].to_s.strip
+      notes      = body['notes'].to_s.strip
+
+      if budget.empty? || date.empty? || location.empty?
+        json_response(res, 400, { 'error' => 'Location, date (month/year) aur budget sabhi zaroori hain.' })
+        next
+      end
+
+      inquiry = {
+        'id' => "INQ-#{Time.now.strftime('%y%m%d')}-#{SecureRandom.hex(2).upcase}",
+        'name' => name.empty? ? "Client #{mobile[-4, 4]}" : name,
+        'mobile' => mobile,
+        'services' => services,
+        'budget' => budget,
+        'eventDay' => event_day,
+        'eventMonth' => event_mon,
+        'eventYear' => event_yr,
+        'eventDate' => date,
+        'location' => location,
+        'notes' => notes,
+        'utm' => body['utm'].is_a?(Hash) ? body['utm'] : {},
+        'status' => 'New',
+        'isRead' => false,
+        'replies' => [],
+        'createdAt' => Time.now.utc.iso8601
+      }
+
+      db['inquiries'] << inquiry
+      save_db(db)
+
+      client_token = sign_token({ 'role' => 'client', 'mobile' => mobile, 'exp' => Time.now.to_i + 86_400 * 30 }, settings['sessionSecret'])
+      wa_text = "Namaste Oneclick.com! Maine website par inquiry bheji hai (#{inquiry['id']}).\n" \
+                "Name: #{inquiry['name']}\n" \
+                "Mobile: #{mobile}\n" \
+                "Services: #{services.join(', ')}\n" \
+                "Budget: #{budget}\n" \
+                "Date: #{date}\n" \
+                "Location: #{location}"
+      wa_url = build_whatsapp_url(settings['whatsappNumber'], settings['countryCode'], wa_text)
+
+      json_response(res, 201, {
+        'inquiry' => inquiry,
+        'clientToken' => client_token,
+        'whatsappUrl' => wa_url
+      })
+
+    # 5. Owner Admin Login
+    elsif method == 'POST' && path == '/admin/login'
+      body = parse_json_body(req)
+      if body.nil?
+        json_response(res, 400, { 'error' => 'Invalid JSON' })
+        next
+      end
+      password = body['password'].to_s
+      if Rack_secure_compare(sha256_hex(password), settings['adminPasswordHash'])
+        token = sign_token({ 'role' => 'admin', 'exp' => Time.now.to_i + 86_400 * 7 }, settings['sessionSecret'])
+        json_response(res, 200, { 'token' => token })
+      else
+        json_response(res, 401, { 'error' => 'Galat Owner Password. Dobara try karein.' })
+      end
+
+    # All /admin/* routes below require valid Admin Bearer token
+    elsif path.start_with?('/admin')
+      payload = verify_token(extract_bearer_token(req), settings['sessionSecret'])
+      if payload.nil? || payload['role'] != 'admin'
+        json_response(res, 401, { 'error' => 'Owner authentication required.' })
+        next
+      end
+
+      if method == 'GET' && path == '/admin/dashboard'
+        safe_settings = settings.reject { |k, _| %w[adminPasswordHash sessionSecret].include?(k) }
+        unread_count = db['inquiries'].count { |i| i['isRead'] == false }
+        json_response(res, 200, {
+          'settings' => safe_settings,
+          'inquiries' => db['inquiries'].reverse,
+          'unreadCount' => unread_count,
+          'portfolio' => db['portfolio'].reverse,
+          'services' => db['services'],
+          'parts' => db['parts']
+        })
+
+      elsif method == 'GET' && path == '/admin/inbox-summary'
+        unread = db['inquiries'].select { |i| i['isRead'] == false }
+        json_response(res, 200, {
+          'unreadCount' => unread.length,
+          'totalCount' => db['inquiries'].length,
+          'latestInquiry' => db['inquiries'].last
+        })
+
+      elsif method == 'POST' && path == '/admin/inquiries/mark-all-read'
+        db['inquiries'].each { |i| i['isRead'] = true }
+        save_db(db)
+        json_response(res, 200, { 'unreadCount' => 0 })
+
+      elsif method == 'POST' && path =~ %r{\A/admin/inquiries/([^/]+)/reply\z}
+        inq_id = Regexp.last_match(1)
+        body = parse_json_body(req)
+        if body.nil?
+          json_response(res, 400, { 'error' => 'Invalid JSON' })
+          next
+        end
+        inquiry = db['inquiries'].find { |i| i['id'] == inq_id }
+        if inquiry.nil?
+          json_response(res, 404, { 'error' => 'Inquiry not found' })
+          next
+        end
+        msg = body['message'].to_s.strip
+        status = body['status'].to_s.strip
+        unless msg.empty?
+          inquiry['replies'] ||= []
+          inquiry['replies'] << {
+            'id' => SecureRandom.hex(4),
+            'sender' => 'owner',
+            'message' => msg,
+            'createdAt' => Time.now.utc.iso8601
+          }
+        end
+        inquiry['status'] = status unless status.empty?
+        inquiry['isRead'] = true
+        save_db(db)
+        json_response(res, 200, { 'inquiry' => inquiry })
+
+      elsif method == 'PATCH' && path =~ %r{\A/admin/inquiries/([^/]+)\z}
+        inq_id = Regexp.last_match(1)
+        body = parse_json_body(req)
+        inquiry = db['inquiries'].find { |i| i['id'] == inq_id }
+        if inquiry.nil?
+          json_response(res, 404, { 'error' => 'Inquiry not found' })
+          next
+        end
+        inquiry['status'] = body['status'].to_s.strip if body && body['status']
+        inquiry['isRead'] = !!body['isRead'] if body && body.key?('isRead')
+        save_db(db)
+        json_response(res, 200, { 'inquiry' => inquiry })
+
+      elsif method == 'DELETE' && path =~ %r{\A/admin/inquiries/([^/]+)\z}
+        inq_id = Regexp.last_match(1)
+        before = db['inquiries'].length
+        db['inquiries'].reject! { |i| i['id'] == inq_id }
+        if db['inquiries'].length == before
+          json_response(res, 404, { 'error' => 'Inquiry not found' })
+        else
+          save_db(db)
+          json_response(res, 200, { 'deleted' => inq_id })
+        end
+
+      # Owner-only Photo & Video Upload (multipart/form-data OR JSON with externalUrl)
+      elsif method == 'POST' && path == '/admin/upload'
+        content_type = req['Content-Type'].to_s
+        title       = ''
+        part        = 'part1'
+        category    = 'pre-wedding'
+        media_type  = 'photo'
+        caption     = ''
+        external_url = ''
+        saved_url   = ''
+
+        if content_type.include?('multipart/form-data')
+          query = req.query
+          title        = query['title'].to_s.strip
+          part         = query['part'].to_s.strip
+          category     = query['category'].to_s.strip
+          media_type   = query['mediaType'].to_s.strip
+          caption      = query['caption'].to_s.strip
+          external_url = query['externalUrl'].to_s.strip
+          file_field   = query['file']
+
+          if file_field && file_field.respond_to?(:filename) && !file_field.filename.to_s.empty?
+            orig_name = sanitize_filename(file_field.filename)
+            ext = File.extname(orig_name).downcase
+            unless ALLOWED_EXTS.include?(ext)
+              json_response(res, 400, { 'error' => "Unsupported file format (#{ext}). Allowed: JPG, PNG, WEBP, MP4, MOV, WEBM." })
+              next
+            end
+            media_type = ALLOWED_VIDEO_EXTS.include?(ext) ? 'video' : 'photo'
+            stored_name = "#{Time.now.to_i}-#{SecureRandom.hex(4)}-#{orig_name}"
+            dest_path = File.join(UPLOADS_DIR, stored_name)
+            File.binwrite(dest_path, file_field.to_s)
+            saved_url = "/uploads/#{stored_name}"
+          end
+        else
+          body = parse_json_body(req)
+          if body.nil?
+            json_response(res, 400, { 'error' => 'Invalid upload payload' })
+            next
+          end
+          title        = body['title'].to_s.strip
+          part         = body['part'].to_s.strip
+          category     = body['category'].to_s.strip
+          media_type   = body['mediaType'].to_s.strip
+          caption      = body['caption'].to_s.strip
+          external_url = body['externalUrl'].to_s.strip
+        end
+
+        final_url = !saved_url.empty? ? saved_url : external_url
+        if final_url.empty?
+          json_response(res, 400, { 'error' => 'Kripya photo/video file select karein ya valid video URL daalein.' })
+          next
+        end
+
+        part = 'part1' unless %w[part1 part2 part3].include?(part)
+        media_type = 'photo' unless %w[photo video].include?(media_type)
+
+        item = {
+          'id' => "MED-#{SecureRandom.hex(4).upcase}",
+          'title' => title.empty? ? 'One Film Showcase' : title,
+          'part' => part,
+          'category' => category.empty? ? 'pre-wedding' : category,
+          'mediaType' => media_type,
+          'url' => final_url,
+          'caption' => caption,
+          'isSample' => false,
+          'createdAt' => Time.now.utc.iso8601
+        }
+
+        db['portfolio'] << item
+        save_db(db)
+        json_response(res, 201, { 'item' => item })
+
+      elsif method == 'DELETE' && path =~ %r{\A/admin/media/([^/]+)\z}
+        media_id = Regexp.last_match(1)
+        item = db['portfolio'].find { |m| m['id'] == media_id }
+        if item.nil?
+          json_response(res, 404, { 'error' => 'Media item not found' })
+          next
+        end
+        if item['url'].to_s.start_with?('/uploads/')
+          file_path = File.join(UPLOADS_DIR, File.basename(item['url']))
+          File.delete(file_path) if File.exist?(file_path)
+        end
+        db['portfolio'].reject! { |m| m['id'] == media_id }
+        save_db(db)
+        json_response(res, 200, { 'deleted' => media_id })
+
+      elsif method == 'PUT' && path == '/admin/settings'
+        body = parse_json_body(req)
+        if body.nil?
+          json_response(res, 400, { 'error' => 'Invalid JSON' })
+          next
+        end
+        if body['whatsappNumber']
+          wa = normalize_mobile(body['whatsappNumber'])
+          settings['whatsappNumber'] = wa unless wa.empty?
+        end
+        settings['metaPixelId'] = body['metaPixelId'].to_s.strip if body.key?('metaPixelId')
+        settings['brandName']   = body['brandName'].to_s.strip if body['brandName'] && !body['brandName'].to_s.strip.empty?
+        settings['tagline']     = body['tagline'].to_s.strip if body['tagline']
+        if body['newPassword'] && !body['newPassword'].to_s.strip.empty?
+          settings['adminPasswordHash'] = sha256_hex(body['newPassword'].to_s.strip)
+        end
+        if body['services'].is_a?(Array)
+          body['services'].each do |updated|
+            svc = db['services'].find { |s| s['id'] == updated['id'] }
+            next unless svc
+            svc['turnaround']  = updated['turnaround'].to_s.strip if updated['turnaround']
+            svc['description'] = updated['description'].to_s.strip if updated['description']
+          end
+        end
+        save_db(db)
+        safe_settings = settings.reject { |k, _| %w[adminPasswordHash sessionSecret].include?(k) }
+        json_response(res, 200, { 'settings' => safe_settings, 'services' => db['services'] })
+
+      else
+        json_response(res, 404, { 'error' => 'Admin endpoint not found' })
+      end
+    else
+      json_response(res, 404, { 'error' => 'API endpoint not found' })
+    end
+  rescue StandardError => e
+    warn "[API ERROR] #{e.class}: #{e.message}\n#{e.backtrace.first(5).join("\n")}"
+    json_response(res, 500, { 'error' => 'Server error occurred.' })
+  end
+end
+
+server.mount('/api', ApiServlet, api_handler)
+
+trap('INT') { server.shutdown }
+trap('TERM') { server.shutdown }
+
+load_db
+puts "One film.com server running at http://localhost:#{port}"
+server.start

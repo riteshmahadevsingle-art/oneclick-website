@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: oneclick-studio
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: ADMIN_PASSWORD
+        generateValue: true
