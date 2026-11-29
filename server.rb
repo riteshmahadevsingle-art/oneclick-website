@@ -48,26 +48,26 @@ def default_db
       {
         'step' => '01',
         'title' => 'Requirement & Budget Planning',
-        'subtitle' => 'Kaam samajhna aur plan banana',
-        'description' => 'Aap apna event type, date, location aur budget share karte hain. Hum call ya WhatsApp par best package aur shot-list finalize karte hain.'
+        'subtitle' => 'Tailored shoot roadmap',
+        'description' => 'Share your work requirement, event date, budget, and location. We align on a custom shot-list and package via WhatsApp.'
       },
       {
         'step' => '02',
         'title' => 'Shoot Day Execution',
         'subtitle' => 'Candid + Cinematic capture',
-        'description' => 'Har ritual aur emotion ko natural lighting, 4K gimbal movement aur crisp portrait lenses ke saath capture kiya jata hai.'
+        'description' => 'Every ritual and emotion is captured with natural lighting, 4K gimbal stabilization, and crisp prime portrait lenses.'
       },
       {
         'step' => '03',
         'title' => 'Color Grading & Editing',
         'subtitle' => 'Signature film look & reels',
-        'description' => 'Photos ki high-end retouching aur videos me emotional storytelling, licensed music aur beat-synced transitions add kiye jate hain.'
+        'description' => 'Photos receive high-end retouching while videos are crafted with emotional storytelling, licensed music, and beat-synced cuts.'
       },
       {
         'step' => '04',
         'title' => 'Fast Digital Delivery',
         'subtitle' => 'On-time gallery & reels',
-        'description' => 'Instagram-ready reels 24–48 hrs me aur full HD/4K wedding film + photos private online link par deliver hote hain.'
+        'description' => 'Express Instagram reels arrive in 24–48 hrs and full HD/4K films + photos are delivered cleanly via a private online gallery.'
       }
     ],
     'parts' => [
@@ -75,22 +75,22 @@ def default_db
         'id' => 'part1',
         'badge' => 'Part 01 / 03',
         'title' => 'Wedding & Ceremonies',
-        'hindiTitle' => 'शादी और रस्में',
-        'description' => 'Pre-Wedding se lekar Ring Ceremony, Wedding aur Post-Wedding tak har khaas rasam ki complete coverage.'
+        'hindiTitle' => 'Complete Wedding Coverage',
+        'description' => 'From Pre-Wedding and Ring Ceremony to Wedding Day and Post-Wedding storytelling.'
       },
       {
         'id' => 'part2',
         'badge' => 'Part 02 / 03',
         'title' => 'Photography & Film Styles',
-        'hindiTitle' => 'फोटोग्राफी और सिनेमैटिक स्टाइल',
-        'description' => 'Classic Traditional Photography, natural Candid moments aur 4K Cinematic Wedding Films.'
+        'hindiTitle' => 'Editorial & Cinema Craft',
+        'description' => 'Classic Photoshoots, natural Candid storytelling, and 4K Cinematic Wedding Films.'
       },
       {
         'id' => 'part3',
         'badge' => 'Part 03 / 03',
-        'title' => 'Reels & Event Shoots',
-        'hindiTitle' => 'रील्स और इवेंट शूट',
-        'description' => 'Trending Instagram Reels, fast-turnaround short edits aur Birthday, Corporate ya Private Event shoots.'
+        'title' => 'Reels, Car Delivery & Events',
+        'hindiTitle' => 'Express Edits & Live Events',
+        'description' => 'Trending Instagram Reels, showroom Car Delivery films, Birthdays, and Corporate Events.'
       }
     ],
     'services' => [
@@ -99,7 +99,7 @@ def default_db
         'part' => 'part1',
         'name' => 'Pre-Wedding',
         'turnaround' => '5–7 Days Delivery',
-        'description' => 'Outdoor / Destination couple storytelling shoot — Silver, Gold aur Diamond teeno packages me available.',
+        'description' => 'Outdoor or destination couple storytelling shoot with concept styling and cinematic edits.',
         'packages' => {
           'silver' => ['Half-Day Local Shoot', '25 Edited Photos + 1 Short Reel', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['Full-Day Concept Shoot', '50+ Retouched Photos + Teaser + 2 Reels', 'Free Save-the-Date Motion Invite + 7% Half-Advance Off'],
@@ -111,7 +111,7 @@ def default_db
         'part' => 'part1',
         'name' => 'Wedding',
         'turnaround' => '15–20 Days Delivery',
-        'description' => 'Shadi ki har rasam aur emotion ki complete coverage — Silver, Gold aur Diamond packages me.',
+        'description' => 'Click Wedding to choose from Silver, Gold, or Diamond complete wedding coverage packages.',
         'packages' => {
           'silver' => ['Traditional Photo + Video Coverage', 'All Main Rituals + Edited Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['Candid + Traditional + Cinematic Film', 'Couple Portraits + Teaser + 2 Reels', 'Free Family Portrait Frame Pack + 7% Half-Advance Off'],
@@ -123,7 +123,7 @@ def default_db
         'part' => 'part1',
         'name' => 'Post-Wedding',
         'turnaround' => '4–5 Days Delivery',
-        'description' => 'Shadi ke baad relaxed golden-hour couple portraits aur romantic film — 3 packages me.',
+        'description' => 'Relaxed golden-hour couple portraits and romantic highlight films after wedding celebrations.',
         'packages' => {
           'silver' => ['2 Hr Couple Portrait Session', '20 Edited Photos + 1 Highlight Reel', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['Half-Day Golden Hour Shoot', '40+ Color-Graded Photos + Mini Film + 2 Reels', 'Free WhatsApp Status Pack + 7% Half-Advance Off'],
@@ -135,7 +135,7 @@ def default_db
         'part' => 'part1',
         'name' => 'Ring Ceremony',
         'turnaround' => '4–6 Days Delivery',
-        'description' => 'Engagement ring exchange, couple entry aur family celebration — Silver, Gold & Diamond options.',
+        'description' => 'Engagement ring exchange, couple entry, and joyful family celebration coverage.',
         'packages' => {
           'silver' => ['Stage & Ring Exchange Photos', 'Family Portraits + Digital Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['Candid + Traditional Coverage', 'Couple Entry + 1–2 Min Highlight Reel', 'Free 1 Express Entry Reel + 7% Half-Advance Off'],
@@ -147,7 +147,7 @@ def default_db
         'part' => 'part2',
         'name' => 'Photoshoot',
         'turnaround' => '3–5 Days Delivery',
-        'description' => 'Portrait, couple, fashion aur family photoshoot — Silver, Gold aur Diamond packages.',
+        'description' => 'Crisp portrait, couple, fashion, and family photoshoots in studio or outdoor locations.',
         'packages' => {
           'silver' => ['1–2 Hr Outdoor / Studio Session', '15 Retouched Photos + Online Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['Half-Day Multi-Look Photoshoot', '35+ Color-Graded Photos + 1 BTS Reel', 'Free Extra Outfit Look + 7% Half-Advance Off'],
@@ -159,7 +159,7 @@ def default_db
         'part' => 'part2',
         'name' => 'Candid',
         'turnaround' => '5 Days Delivery',
-        'description' => 'Bina pose diye asli hasi aur real emotions ka documentary-style capture — 3 packages me.',
+        'description' => 'Unscripted laughter, natural emotions, and documentary-style storytelling frames.',
         'packages' => {
           'silver' => ['Single Candid Photographer', '50+ Candid Edits + Prime Lens', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['Extended Rituals Coverage', '100+ Signature Candid Frames', 'Free Couple Highlight Collage + 7% Half-Advance Off'],
@@ -171,7 +171,7 @@ def default_db
         'part' => 'part2',
         'name' => 'Cinematic',
         'turnaround' => '10–14 Days Delivery',
-        'description' => '4K gimbal stabilized video, slow-motion aur cinema color grading — Silver, Gold & Diamond.',
+        'description' => '4K gimbal stabilized cinematography, slow-motion sequences, and theater-grade color grading.',
         'packages' => {
           'silver' => ['1 Gimbal Cinematographer', '2–3 Min Highlight Film + Color Grade', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['4K Slow-Motion + Sound Bites', '4–6 Min Story Film + Teaser + 2 Reels', 'Free Audio Mastering + 7% Half-Advance Off'],
@@ -183,7 +183,7 @@ def default_db
         'part' => 'part3',
         'name' => 'Reels',
         'turnaround' => '24–48 Hrs Delivery',
-        'description' => 'Trending 9:16 vertical Instagram Reels shooting & beat-synced editing — 3 packages me.',
+        'description' => 'Trending 9:16 vertical Instagram Reels shooting and fast-paced beat-synced editing.',
         'packages' => {
           'silver' => ['Single Reel Shoot & Edit', 'Trending Audio Beat-Sync (48 Hr)', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['3 Reels Bundle (Shoot + Edit)', 'Dynamic Transitions (24 Hr Fast Cut)', 'Free Custom Cover Thumbnails + 7% Half-Advance Off'],
@@ -195,7 +195,7 @@ def default_db
         'part' => 'part3',
         'name' => 'Car Delivery',
         'turnaround' => '24 Hrs Express Delivery',
-        'description' => 'Showroom se nayi car delivery ke liye luxury slow-motion reel & family moments — 3 packages.',
+        'description' => 'Luxury slow-motion showroom car delivery reels, unveiling shots, and family celebration edits.',
         'packages' => {
           'silver' => ['Showroom Unveiling Reel', 'Key Handover & Family Shots (24 Hr)', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['4K Gimbal + Interior Detail Shots', '2 Reels + Edited Delivery Photos', 'Free Family Welcome Reel + 7% Half-Advance Off'],
@@ -207,7 +207,7 @@ def default_db
         'part' => 'part3',
         'name' => 'Event Shoot',
         'turnaround' => '3–4 Days Delivery',
-        'description' => 'Birthday, Anniversary, Haldi/Mehendi, Corporate & Private Events — Silver, Gold & Diamond.',
+        'description' => 'Complete photo & highlight coverage for Birthdays, Anniversaries, Corporate & Private Events.',
         'packages' => {
           'silver' => ['Half-Day Photo Coverage', 'Decor & Stage Clicks + Gallery', '5% Off on Half Advance + 5% Early-Bird (3M)'],
           'gold' => ['Photo + Short Highlight Reel', 'Candid Guest Moments (48 Hr Pack)', 'Free Birthday/Event Story Reel + 7% Half-Advance Off'],
@@ -457,7 +457,7 @@ api_handler = proc do |req, res|
       else
         mobile = normalize_mobile(body['mobile'])
         unless valid_mobile?(mobile)
-          json_response(res, 400, { 'error' => 'Kripya sahi 10-digit mobile number daalein.' })
+          json_response(res, 400, { 'error' => 'Please enter a valid 10-digit mobile number.' })
           next
         end
         token = sign_token({ 'role' => 'client', 'mobile' => mobile, 'exp' => Time.now.to_i + 86_400 * 30 }, settings['sessionSecret'])
@@ -490,13 +490,13 @@ api_handler = proc do |req, res|
 
       mobile = normalize_mobile(body['mobile'])
       unless valid_mobile?(mobile)
-        json_response(res, 400, { 'error' => 'Sahi 10-digit mobile number zaroori hai.' })
+        json_response(res, 400, { 'error' => 'A valid 10-digit mobile number is required.' })
         next
       end
 
       services = Array(body['services']).map(&:to_s).reject(&:empty?)
       if services.empty?
-        json_response(res, 400, { 'error' => 'Kam se kam ek service select karein (kya karwana hai).' })
+        json_response(res, 400, { 'error' => 'Please select at least one work/service.' })
         next
       end
 
@@ -513,7 +513,7 @@ api_handler = proc do |req, res|
       notes      = body['notes'].to_s.strip
 
       if budget.empty? || date.empty? || location.empty?
-        json_response(res, 400, { 'error' => 'Location, date (month/year) aur budget sabhi zaroori hain.' })
+        json_response(res, 400, { 'error' => 'Date (Month/Year), Budget, and Location are all required.' })
         next
       end
 
@@ -540,12 +540,12 @@ api_handler = proc do |req, res|
       save_db(db)
 
       client_token = sign_token({ 'role' => 'client', 'mobile' => mobile, 'exp' => Time.now.to_i + 86_400 * 30 }, settings['sessionSecret'])
-      wa_text = "Namaste Oneclick.com! Maine website par inquiry bheji hai (#{inquiry['id']}).\n" \
+      wa_text = "Namaste Oneclick.com! I submitted an inquiry (#{inquiry['id']}).\n" \
                 "Name: #{inquiry['name']}\n" \
                 "Mobile: #{mobile}\n" \
-                "Services: #{services.join(', ')}\n" \
-                "Budget: #{budget}\n" \
+                "Work: #{services.join(', ')}\n" \
                 "Date: #{date}\n" \
+                "Budget: #{budget}\n" \
                 "Location: #{location}"
       wa_url = build_whatsapp_url(settings['whatsappNumber'], settings['countryCode'], wa_text)
 
@@ -567,7 +567,7 @@ api_handler = proc do |req, res|
         token = sign_token({ 'role' => 'admin', 'exp' => Time.now.to_i + 86_400 * 7 }, settings['sessionSecret'])
         json_response(res, 200, { 'token' => token })
       else
-        json_response(res, 401, { 'error' => 'Galat Owner Password. Dobara try karein.' })
+        json_response(res, 401, { 'error' => 'Incorrect Owner Password. Please try again.' })
       end
 
     # All /admin/* routes below require valid Admin Bearer token
@@ -705,7 +705,7 @@ api_handler = proc do |req, res|
 
         final_url = !saved_url.empty? ? saved_url : external_url
         if final_url.empty?
-          json_response(res, 400, { 'error' => 'Kripya photo/video file select karein ya valid video URL daalein.' })
+          json_response(res, 400, { 'error' => 'Please select a photo/video file or enter a valid video URL.' })
           next
         end
 
