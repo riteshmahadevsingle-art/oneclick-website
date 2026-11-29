@@ -1205,31 +1205,183 @@
     return isLocal ? 'https://oneclick-studio.onrender.com/' : `${window.location.origin}/`;
   }
 
-  async function shareWebsite() {
+  function openShareModal() {
     const shareUrl = getPublicShareUrl();
-    const shareData = {
-      title: 'Oneclick.com — Photography & Video Studio',
-      text: 'Namaste! Book Wedding, Pre-Wedding, Reels, Candid, Cinematic & Car Delivery shoots on Oneclick.com:',
-      url: shareUrl
-    };
+    const shareMsg = `Namaste! Complete your booking in 4 steps on Oneclick.com (Wedding, Pre-Wedding, Reels, Candid, Cinematic, Photoshoot & Car Delivery) — 5%–8% Off Half Advance & Flat 5% Early-Bird Offer: ${shareUrl}`;
+    const encodedUrl = encodeURIComponent(shareUrl);
+    const encodedMsg = encodeURIComponent(shareMsg);
+
+    $('shareModalUrlInput').value = shareUrl;
+    $('shareWhatsAppSocial').href = `https://api.whatsapp.com/send?text=${encodedMsg}`;
+    $('shareFacebookSocial').href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+    $('shareTelegramSocial').href = `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent('Oneclick.com — Complete Your Booking in 4 Steps!')}`;
+    $('shareXSocial').href = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodeURIComponent('Book Photography, Cinematic Films, Reels & Car Delivery in 4 steps on Oneclick.com!')}`;
+    $('shareLinkedInSocial').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+
+    $('shareModal').classList.remove('hidden');
+  }
+
+  async function copyShareLinkToClipboard() {
+    const shareUrl = getPublicShareUrl();
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      $('shareModalUrlInput').select();
+      document.execCommand('copy');
+    }
+    showToast('Link copied! Paste in WhatsApp, Instagram Story Link Sticker, or anywhere.');
+  }
+
+  function generateStoryCardBlob() {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+
+      // Warm luxury ivory background
+      ctx.fillStyle = '#FAF7F2';
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // Gold double border
+      ctx.strokeStyle = '#B8860B';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(48, 48, 984, 1824);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(72, 72, 936, 1776);
+
+      // Top Navy Badge
+      ctx.fillStyle = '#14213D';
+      ctx.fillRect(240, 180, 600, 74);
+      ctx.fillStyle = '#F5D061';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NAMASTE • TRUSTED STUDIO', 540, 228);
+
+      // Camera Lens Circle Emblem
+      ctx.beginPath();
+      ctx.arc(540, 460, 130, 0, Math.PI * 2);
+      ctx.fillStyle = '#14213D';
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#B8860B';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(540, 460, 72, 0, Math.PI * 2);
+      ctx.strokeStyle = '#F5D061';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(540, 460, 22, 0, Math.PI * 2);
+      ctx.fillStyle = '#F5D061';
+      ctx.fill();
+
+      // Brand Name
+      ctx.fillStyle = '#14213D';
+      ctx.font = 'bold 104px Georgia, serif';
+      ctx.fillText('Oneclick.com', 540, 710);
+
+      ctx.fillStyle = '#5A6475';
+      ctx.font = '600 34px sans-serif';
+      ctx.fillText('Wedding • Pre-Wedding • Reels • Car Delivery', 540, 780);
+
+      // Main CTA Box
+      ctx.fillStyle = '#14213D';
+      ctx.fillRect(130, 880, 820, 140);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 42px Georgia, serif';
+      ctx.fillText('Complete Your Booking in 4 Steps', 540, 965);
+
+      // Offers List
+      const offers = [
+        '✓ 5%–8% Off on Half Advance Payment',
+        '✓ Flat 5% Off (3 Months Early Booking)',
+        '✓ Silver, Gold & Diamond Packages',
+        '✓ Free Bonus Reels on 2+ Services'
+      ];
+      ctx.font = 'bold 34px sans-serif';
+      offers.forEach((txt, i) => {
+        const y = 1130 + i * 95;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(150, y - 54, 780, 72);
+        ctx.strokeStyle = '#B8860B';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(150, y - 54, 780, 72);
+        ctx.fillStyle = '#15803D';
+        ctx.fillText(txt, 540, y - 6);
+      });
+
+      // Story Link Sticker Prompt
+      ctx.fillStyle = '#B8860B';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('TAP LINK STICKER BELOW ↓', 540, 1580);
+      ctx.fillStyle = '#14213D';
+      ctx.font = '600 30px sans-serif';
+      ctx.fillText(getPublicShareUrl(), 540, 1650);
+
+      canvas.toBlob((blob) => resolve(blob), 'image/png');
+    });
+  }
+
+  document.querySelectorAll('.share-site-btn').forEach((btn) => {
+    btn.addEventListener('click', openShareModal);
+  });
+
+  $('shareModalCopyBtn').addEventListener('click', copyShareLinkToClipboard);
+
+  $('shareNativeAppsBtn').addEventListener('click', async () => {
+    const shareUrl = getPublicShareUrl();
     if (navigator.share) {
       try {
-        await navigator.share(shareData);
+        await navigator.share({
+          title: 'Oneclick.com — Photography & Video Studio',
+          text: 'Namaste! Complete your booking in 4 steps on Oneclick.com:',
+          url: shareUrl
+        });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      showToast('Shareable link copied! Paste anywhere (WhatsApp, Instagram, SMS).');
-    } catch {
-      showToast(`Share link: ${shareUrl}`);
-    }
-  }
+    copyShareLinkToClipboard();
+  });
 
-  document.querySelectorAll('.share-site-btn').forEach((btn) => {
-    btn.addEventListener('click', shareWebsite);
+  $('downloadStoryCardBtn').addEventListener('click', async () => {
+    const blob = await generateStoryCardBlob();
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Oneclick-Story-Card.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    copyShareLinkToClipboard();
+    showToast('9:16 Story Card downloaded & link copied for Story Link Sticker!');
+  });
+
+  $('shareStoryCardBtn').addEventListener('click', async () => {
+    const blob = await generateStoryCardBlob();
+    const shareUrl = getPublicShareUrl();
+    if (blob && navigator.canShare) {
+      const file = new File([blob], 'Oneclick-Story-Card.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Oneclick.com',
+            text: `Book in 4 steps on Oneclick.com: ${shareUrl}`
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+    }
+    $('downloadStoryCardBtn').click();
   });
 
   function renderAdminSettings() {

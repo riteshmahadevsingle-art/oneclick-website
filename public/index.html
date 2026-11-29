@@ -14,15 +14,20 @@
   <meta property="og:site_name" content="Oneclick.com" />
   <meta property="og:url" content="https://oneclick-studio.onrender.com/" />
   <meta property="og:title" content="Oneclick.com — Trusted Photography &amp; Video Studio" />
-  <meta property="og:description" content="Namaste! Start your booking in 4 quick steps. Wedding Silver, Gold &amp; Diamond packages with 5%–8% Half-Advance &amp; Flat 5% Early-Bird Offers." />
+  <meta property="og:description" content="Namaste! Complete your booking in 4 steps. Wedding Silver, Gold &amp; Diamond packages with 5%–8% Half-Advance &amp; Flat 5% Early-Bird Offers." />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://oneclick-studio.onrender.com/og-share.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Oneclick.com — Photography &amp; Video Studio" />
-  <meta name="twitter:description" content="Book Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot &amp; Car Delivery shoots in 4 quick steps." />
+  <meta name="twitter:description" content="Complete your booking in 4 steps. 5%–8% Off Half Advance &amp; Flat 5% Early-Bird Offer." />
+  <meta name="twitter:image" content="https://oneclick-studio.onrender.com/og-share.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
 </head>
 <body>
   <!-- Trust & Privilege Top Bar -->
@@ -607,8 +612,49 @@
     </div>
   </div>
 
+  <!-- Share Anywhere & Stories Modal -->
+  <div id="shareModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="shareModal"></div>
+    <div class="share-dialog">
+      <div class="admin-dialog-header">
+        <div>
+          <span class="badge-gold">Share Anywhere</span>
+          <h3>Share Oneclick.com on Social Media &amp; Stories</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="shareModal">&times;</button>
+      </div>
+
+      <div class="share-preview-card">
+        <img src="/og-share.jpg" alt="Oneclick.com Social Preview Card" />
+      </div>
+
+      <div class="copy-row" style="margin-bottom:14px;">
+        <input type="text" id="shareModalUrlInput" readonly />
+        <button type="button" id="shareModalCopyBtn" class="btn btn-gold btn-sm">📋 Copy Link</button>
+      </div>
+
+      <div class="share-social-grid">
+        <button type="button" id="shareNativeAppsBtn" class="btn btn-gold btn-block">📱 Share via Phone Apps (Stories &amp; Chats)</button>
+        <a id="shareWhatsAppSocial" href="#" target="_blank" rel="noopener" class="btn btn-wa">💬 WhatsApp / Status</a>
+        <a id="shareFacebookSocial" href="#" target="_blank" rel="noopener" class="btn btn-outline-light">📘 Facebook</a>
+        <a id="shareTelegramSocial" href="#" target="_blank" rel="noopener" class="btn btn-outline-light">✈️ Telegram</a>
+        <a id="shareXSocial" href="#" target="_blank" rel="noopener" class="btn btn-outline-light">𝕏 Share on X</a>
+        <a id="shareLinkedInSocial" href="#" target="_blank" rel="noopener" class="btn btn-outline-light">💼 LinkedIn</a>
+      </div>
+
+      <div class="story-share-box">
+        <h4>📸 Post Directly to Instagram / Facebook / WhatsApp Story</h4>
+        <p>Download the 9:16 Story Card below, upload it to your Story, and paste the copied link into your Story <strong>Link Sticker</strong>!</p>
+        <div class="story-actions">
+          <button type="button" id="shareStoryCardBtn" class="btn btn-outline-gold btn-sm">📲 Share 9:16 Story Poster</button>
+          <button type="button" id="downloadStoryCardBtn" class="btn btn-ghost btn-sm">⬇️ Download Story Card</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/app.js?v=6"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>
