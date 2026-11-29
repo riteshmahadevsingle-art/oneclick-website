@@ -2,13 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Oneclick.com — Trusted Photography, Cinematic Films &amp; Reels Studio</title>
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="canonical" href="https://oneclick-studio.onrender.com/" />
   <meta name="description" content="Oneclick.com — Namaste! Trusted Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot &amp; Car Delivery Studio. 5%–8% Off on Half Advance &amp; Flat 5% Early-Bird Discount." />
+  <meta property="og:site_name" content="Oneclick.com" />
+  <meta property="og:url" content="https://oneclick-studio.onrender.com/" />
   <meta property="og:title" content="Oneclick.com — Trusted Photography &amp; Video Studio" />
   <meta property="og:description" content="Namaste! Start your booking in 4 quick steps. Wedding Silver, Gold &amp; Diamond packages with 5%–8% Half-Advance &amp; Flat 5% Early-Bird Offers." />
   <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Oneclick.com — Photography &amp; Video Studio" />
+  <meta name="twitter:description" content="Book Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot &amp; Car Delivery shoots in 4 quick steps." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
@@ -46,11 +56,11 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-ghost btn-sm" id="navClientLoginBtn">Client Login</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="navClientLoginBtn"><span class="hide-xs">Client </span>Login</button>
         <button type="button" class="btn btn-outline-gold btn-sm" id="openAdminBtn">
-          🔔 Owner Inbox <span id="headerUnreadBadge" class="unread-count-pill hidden">0</span>
+          🔔 <span class="hide-xs">Owner </span>Inbox <span id="headerUnreadBadge" class="unread-count-pill hidden">0</span>
         </button>
-        <a class="btn btn-wa btn-sm direct-wa-link" id="headerWaBtn" href="https://api.whatsapp.com/send?phone=918840886358">💬 WhatsApp</a>
+        <a class="btn btn-wa btn-sm direct-wa-link" id="headerWaBtn" href="https://api.whatsapp.com/send?phone=918840886358">💬 <span class="hide-xs">WhatsApp</span></a>
       </div>
     </div>
   </header>
@@ -77,6 +87,7 @@
           <div class="hero-cta">
             <button type="button" id="heroStartBookingBtn" class="btn btn-gold btn-lg">📅 Start Booking</button>
             <a id="heroWaLink" href="https://api.whatsapp.com/send?phone=918840886358" class="btn btn-wa btn-lg direct-wa-link">💬 Direct WhatsApp</a>
+            <button type="button" class="btn btn-outline-light btn-lg share-site-btn">📤 Share Link</button>
           </div>
 
           <div class="trust-strip">
@@ -390,17 +401,32 @@
         <p class="footer-note">Trusted Photography &amp; Video Editing Studio &bull; Direct Connect via WhatsApp</p>
       </div>
       <div class="footer-links">
+        <button type="button" class="btn btn-outline-light btn-sm share-site-btn">📤 Share Link</button>
         <a id="footerWaBtn" href="https://api.whatsapp.com/send?phone=918840886358" class="btn btn-wa btn-sm direct-wa-link">💬 Direct WhatsApp</a>
         <button type="button" class="link-btn" id="footerAdminBtn">🔔 Owner Inbox (Notifications &amp; Upload)</button>
       </div>
     </div>
   </footer>
 
-  <!-- Mobile Sticky Contact Bar -->
-  <div class="mobile-sticky-bar">
-    <a id="stickyWaBtn" href="https://api.whatsapp.com/send?phone=918840886358" class="sticky-btn wa direct-wa-link">💬 Direct WhatsApp</a>
-    <a href="#top" class="sticky-btn book">📅 Start Booking</a>
-  </div>
+  <!-- Mobile Phone App Bottom Navigation Bar -->
+  <nav class="mobile-app-nav" aria-label="Mobile navigation">
+    <a href="#top" class="app-nav-item">
+      <span class="app-nav-ico">📅</span>
+      <span>Book</span>
+    </a>
+    <a href="#services" class="app-nav-item">
+      <span class="app-nav-ico">💍</span>
+      <span>Services</span>
+    </a>
+    <button type="button" class="app-nav-item share-site-btn">
+      <span class="app-nav-ico">📤</span>
+      <span>Share</span>
+    </button>
+    <a id="stickyWaBtn" href="https://api.whatsapp.com/send?phone=918840886358" class="app-nav-item app-nav-wa direct-wa-link">
+      <span class="app-nav-ico">💬</span>
+      <span>WhatsApp</span>
+    </a>
+  </nav>
 
   <!-- Media Lightbox Modal -->
   <div id="lightboxModal" class="modal hidden" role="dialog" aria-modal="true">
@@ -541,8 +567,12 @@
         <!-- Tab 3: Meta Ads, WhatsApp & Service Settings -->
         <div id="atab-settings" class="admin-tab-pane hidden">
           <div class="card-subpanel meta-ad-box">
-            <h4>Meta Ad Connect URL (Copy for Facebook / Instagram Ad)</h4>
-            <p>Paste this UTM link as your Website URL in Meta Ads Manager so every incoming client lead automatically shows which ad brought them:</p>
+            <h4>Shareable Link &amp; Meta Ad Connect URL</h4>
+            <p>Share the clean link anywhere (WhatsApp, Instagram Bio, SMS), or copy the Meta Ads UTM link for Facebook/Instagram Ads:</p>
+            <div class="copy-row">
+              <input type="text" id="publicShareUrl" readonly />
+              <button type="button" id="copyShareUrlBtn" class="btn btn-gold btn-sm">Copy Share Link</button>
+            </div>
             <div class="copy-row">
               <input type="text" id="metaAdUtmUrl" readonly />
               <button type="button" id="copyMetaUrlBtn" class="btn btn-outline-gold btn-sm">Copy Ad URL</button>

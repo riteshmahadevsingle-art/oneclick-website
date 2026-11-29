@@ -1645,3 +1645,180 @@ textarea:focus {
   font-size: 0.9rem;
   color: var(--text-muted);
 }
+
+/* Customer Mobile-Phone App Experience & Bottom App Bar */
+.mobile-app-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -10px 28px rgba(20, 33, 61, 0.1);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+
+.app-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  color: var(--navy);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.app-nav-item:active {
+  background: var(--bg-alt);
+}
+
+.app-nav-ico {
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.app-nav-wa {
+  color: #15803d;
+}
+
+@media (min-width: 768px) {
+  .mobile-app-nav {
+    display: none;
+  }
+}
+
+.hide-xs {
+  display: none;
+}
+
+@media (min-width: 520px) {
+  .hide-xs {
+    display: inline;
+  }
+}
+
+@media (max-width: 639px) {
+  body {
+    padding-bottom: 80px;
+  }
+
+  .trust-top-bar {
+    font-size: 0.72rem;
+    padding: 6px 8px;
+  }
+
+  .brand-text {
+    font-size: 1.3rem;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .header-actions .btn-sm {
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    min-height: 36px;
+  }
+
+  .hero {
+    padding: 24px 0 42px;
+  }
+
+  .hero-copy h1 {
+    font-size: 2rem;
+  }
+
+  .hero-sub {
+    font-size: 0.94rem;
+  }
+
+  .hero-cta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hero-cta .share-site-btn {
+    grid-column: 1 / -1;
+  }
+
+  .hero-cta .btn-lg {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+  }
+
+  .trust-strip {
+    gap: 8px;
+  }
+
+  .trust-item {
+    padding: 9px 8px;
+  }
+
+  .trust-item strong {
+    font-size: 0.88rem;
+  }
+
+  .trust-item span {
+    font-size: 0.68rem;
+  }
+
+  .wizard-card {
+    padding: 18px 15px;
+    border-radius: 20px;
+  }
+
+  .wpill {
+    font-size: 0.7rem;
+    padding: 7px 4px;
+  }
+
+  .wizard-opt {
+    padding: 11px 9px;
+    font-size: 0.8rem;
+    min-height: 44px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-xs,
+  .btn-sm {
+    min-height: 36px;
+  }
+
+  /* Prevent iOS Safari zoom on input tap */
+  input[type="text"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="date"],
+  input[type="url"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .section {
+    padding: 46px 0;
+  }
+
+  .admin-dialog {
+    padding: 16px;
+    max-height: 92vh;
+  }
+}

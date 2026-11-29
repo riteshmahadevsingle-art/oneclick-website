@@ -1200,12 +1200,46 @@
     }
   });
 
+  function getPublicShareUrl() {
+    const isLocal = /localhost|127\.0\.0\.1/i.test(window.location.hostname);
+    return isLocal ? 'https://oneclick-studio.onrender.com/' : `${window.location.origin}/`;
+  }
+
+  async function shareWebsite() {
+    const shareUrl = getPublicShareUrl();
+    const shareData = {
+      title: 'Oneclick.com — Photography & Video Studio',
+      text: 'Namaste! Book Wedding, Pre-Wedding, Reels, Candid, Cinematic & Car Delivery shoots on Oneclick.com:',
+      url: shareUrl
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Shareable link copied! Paste anywhere (WhatsApp, Instagram, SMS).');
+    } catch {
+      showToast(`Share link: ${shareUrl}`);
+    }
+  }
+
+  document.querySelectorAll('.share-site-btn').forEach((btn) => {
+    btn.addEventListener('click', shareWebsite);
+  });
+
   function renderAdminSettings() {
     const s = (state.adminData && state.adminData.settings) || {};
     const services = (state.adminData && state.adminData.services) || [];
+    const baseShare = getPublicShareUrl();
     $('setWaNumber').value = s.whatsappNumber || '8840886358';
     $('setPixelId').value = s.metaPixelId || '';
-    $('metaAdUtmUrl').value = `${window.location.origin}/?utm_source=meta&utm_medium=paid_social&utm_campaign=oneclick_leads`;
+    $('publicShareUrl').value = baseShare;
+    $('metaAdUtmUrl').value = `${baseShare}?utm_source=meta&utm_medium=paid_social&utm_campaign=oneclick_leads`;
 
     $('adminServicesEditor').innerHTML = services
       .map(
@@ -1219,6 +1253,17 @@
       )
       .join('');
   }
+
+  $('copyShareUrlBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('publicShareUrl').value);
+      showToast('Shareable website link copied!');
+    } catch {
+      $('publicShareUrl').select();
+      document.execCommand('copy');
+      showToast('Shareable website link copied!');
+    }
+  });
 
   $('copyMetaUrlBtn').addEventListener('click', async () => {
     try {
