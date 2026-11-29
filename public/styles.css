@@ -1522,3 +1522,126 @@ textarea:focus {
     bottom: 24px;
   }
 }
+
+/* Namaste Hero Pill + Hidden-Until-Clicked Service Package Drawer */
+.namaste-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #f5d061;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
+  margin-right: 8px;
+  box-shadow: 0 8px 18px rgba(20, 33, 61, 0.18);
+}
+
+.wedding-tier-inline {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(184, 134, 11, 0.09);
+  border: 1px solid var(--border-gold);
+}
+
+.wedding-tier-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.wedding-tier-btns {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.tier-pick-btn {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tier-pick-btn.active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+  box-shadow: 0 6px 14px rgba(20, 33, 61, 0.22);
+}
+
+.services-cards-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  perspective: 1000px;
+}
+
+.svc-overview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-3d);
+}
+
+.svc-overview-card.active-svc {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-hover);
+  background: linear-gradient(180deg, rgba(184, 134, 11, 0.06), #ffffff);
+}
+
+.svc-overview-card h3 {
+  font-size: 1.42rem;
+  margin-bottom: 6px;
+}
+
+.svc-overview-card p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.package-drawer {
+  margin-top: 26px;
+  background: var(--surface);
+  border: 2px solid var(--gold);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-hover);
+}
+
+.package-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.package-drawer-head h3 {
+  font-size: 1.75rem;
+  margin: 4px 0;
+}
+
+.package-drawer-head p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}

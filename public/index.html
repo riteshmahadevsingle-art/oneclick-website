@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oneclick.com — Trusted Photography, Cinematic Films &amp; Reels Studio</title>
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-  <meta name="description" content="Oneclick.com — Trusted Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot &amp; Car Delivery Studio. Half Advance 5%–8% Off &amp; 3-Month Early Booking Flat 5% Off." />
+  <meta name="description" content="Oneclick.com — Namaste! Trusted Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot &amp; Car Delivery Studio. 5%–8% Off on Half Advance &amp; Flat 5% Early-Bird Discount." />
   <meta property="og:title" content="Oneclick.com — Trusted Photography &amp; Video Studio" />
-  <meta property="og:description" content="Silver, Gold &amp; Diamond packages with 5%–8% Half-Advance Discount &amp; Flat 5% Early-Bird Offer. Direct WhatsApp Connect." />
+  <meta property="og:description" content="Namaste! Start your booking in 4 quick steps. Wedding Silver, Gold &amp; Diamond packages with 5%–8% Half-Advance &amp; Flat 5% Early-Bird Offers." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +17,7 @@
 <body>
   <!-- Trust & Privilege Top Bar -->
   <div class="trust-top-bar">
-    ✓ Verified Freelance Studio &bull; <strong>Half Advance par 5%–8% Discount</strong> &bull; <strong>3 Mahine Pehle Booking par Flat 5% Off</strong>
+    ✓ Verified Freelance Studio &bull; <strong>5%–8% Off on Half Advance Payment</strong> &bull; <strong>Flat 5% Off on 3-Month Advance Booking</strong>
   </div>
 
   <!-- Header -->
@@ -38,10 +38,10 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a href="#top">Book Shoot</a>
+        <a href="#top">Start Booking</a>
         <a href="#offers">Special Offers</a>
-        <a href="#services">Silver • Gold • Diamond</a>
-        <a href="#workflow">Kaam Ka Tarika</a>
+        <a href="#services">Services</a>
+        <a href="#workflow">How We Work</a>
         <a href="#client-login">Client Portal</a>
       </nav>
 
@@ -56,15 +56,16 @@
   </header>
 
   <main id="top">
-    <!-- Hero + Reordered 4-Step 3D Wizard (1. Kaam -> 2. Date -> 3. Budget -> 4. Kaha Hai) -->
+    <!-- Hero + Instant Start Booking + 4-Step Wizard (1. Work -> 2. Date -> 3. Budget -> 4. Location) -->
     <section class="hero">
       <div class="hero-glow"></div>
       <div class="container hero-grid hero-wizard-layout">
         <div class="hero-copy">
+          <div class="namaste-pill">🙏 Namaste &bull; Welcome to Oneclick.com</div>
           <div class="pill-badge">✓ 100% Genuine Studio &bull; Zero Hidden Charges</div>
-          <h1>Har Khaas Pal Ko Banayein <span class="gold">Yaadgaar &amp; Royal</span></h1>
+          <h1>Capture Every Moment with <span class="gold">Trust &amp; Cinema</span></h1>
           <p class="hero-sub">
-            <strong>Oneclick.com</strong> par aapko milta hai 100% bharosemand Wedding, Pre-Wedding, Reels, Cinematic, Candid, Photoshoot aur Car Delivery shoot. Bas 4 aasan steps me batayein <strong>kya karwana hai</strong>, <strong>date</strong>, <strong>budget</strong> aur <strong>kaha hai</strong> — aur special booking discounts unlock karein.
+            Your trusted photography &amp; filmmaking studio for Weddings, Pre-Weddings, Reels, Cinematic Films, Candid Moments, Photoshoots, and Car Deliveries. Tell us your <strong>work</strong>, <strong>date</strong>, <strong>budget</strong>, and <strong>location</strong> in 4 quick steps.
           </p>
 
           <div class="trust-checks">
@@ -74,54 +75,65 @@
           </div>
 
           <div class="hero-cta">
-            <a href="#services" class="btn btn-outline-light btn-lg">Silver • Gold • Diamond Dekhein</a>
+            <button type="button" id="heroStartBookingBtn" class="btn btn-gold btn-lg">📅 Start Booking</button>
             <a id="heroWaLink" href="https://api.whatsapp.com/send?phone=918840886358" class="btn btn-wa btn-lg direct-wa-link">💬 Direct WhatsApp</a>
           </div>
 
           <div class="trust-strip">
-            <div class="trust-item card-3d"><strong>5% – 8% Off</strong><span>Half Advance Payment Par</span></div>
-            <div class="trust-item card-3d"><strong>Flat 5% Off</strong><span>3 Mahine Pehle Booking</span></div>
-            <div class="trust-item card-3d"><strong>Free Bonus</strong><span>2+ Services Combo Reels</span></div>
+            <div class="trust-item card-3d"><strong>5% – 8% Off</strong><span>On Half Advance Payment</span></div>
+            <div class="trust-item card-3d"><strong>Flat 5% Off</strong><span>Book 3 Months in Advance</span></div>
+            <div class="trust-item card-3d"><strong>Free Bonus</strong><span>Combo Reels on 2+ Services</span></div>
           </div>
         </div>
 
-        <!-- 3D Guided 4-Step Wizard (Kaam -> Date -> Budget -> Kaha Hai) -->
+        <!-- 3D Guided 4-Step Wizard (Work -> Date -> Budget -> Location) -->
         <div class="hero-card wizard-card card-3d" id="wizardCard">
           <div class="hero-card-top">
-            <span class="meta-tag" id="wizardStepLabel">Step 1 of 4 • Kya Karwana Hai?</span>
+            <span class="meta-tag" id="wizardStepLabel">Step 1 of 4 • Select Work</span>
             <span class="live-dot">● Direct Studio Inbox</span>
           </div>
 
           <div class="wizard-progress" id="wizardProgress">
-            <button type="button" class="wpill active" data-step="1">1. Kaam</button>
+            <button type="button" class="wpill active" data-step="1">1. Work</button>
             <button type="button" class="wpill" data-step="2">2. Date</button>
             <button type="button" class="wpill" data-step="3">3. Budget</button>
-            <button type="button" class="wpill" data-step="4">4. Kaha Hai</button>
+            <button type="button" class="wpill" data-step="4">4. Location</button>
           </div>
 
           <form id="inquiryForm" class="wizard-form">
-            <!-- Step 1: Kya Karwana Hai? -->
+            <!-- Step 1: Work -->
             <div class="wizard-step-pane" id="wstep-1">
-              <h3>Sabse Pehle Batayein — Kya Karwana Hai?</h3>
-              <p class="step-sub">Apna kaam select karein (2+ options chunne par complimentary bonus reels milti hain):</p>
+              <h3>What Would You Like Us to Shoot?</h3>
+              <p class="step-sub">Select one or more services (book 2+ services to unlock complimentary bonus reels):</p>
               <div id="serviceCheckboxes" class="wizard-options-grid"></div>
+
+              <!-- Hidden until Wedding is clicked! -->
+              <div id="weddingTierInline" class="wedding-tier-inline hidden">
+                <div class="wedding-tier-title">💍 Select Your Wedding Package Tier:</div>
+                <div class="wedding-tier-btns" id="weddingTierBtns">
+                  <button type="button" class="tier-pick-btn" data-tier="Silver">🥈 Silver (5% Half-Adv Off)</button>
+                  <button type="button" class="tier-pick-btn" data-tier="Gold">🥇 Gold (7% Off • Popular)</button>
+                  <button type="button" class="tier-pick-btn" data-tier="Diamond">💎 Diamond (8% Off • VIP)</button>
+                </div>
+              </div>
+
               <div class="form-group" style="margin-top:10px;">
-                <input type="text" id="inqOtherService" placeholder="Koi aur shoot? (Optional, e.g. Haldi, Maternity, Drone)" />
+                <input type="text" id="inqOtherService" placeholder="Any other shoot? (Optional, e.g. Haldi, Maternity, Drone)" />
               </div>
               <div class="wizard-nav-row">
-                <button type="button" class="btn btn-gold btn-block" id="nextToStep2">Aage Badhein: Date Kya Hai? &rarr;</button>
+                <button type="button" class="btn btn-gold btn-block" id="nextToStep2">Next: Event Date &rarr;</button>
               </div>
             </div>
 
-            <!-- Step 2: Date Kya Hai? (Day, Month & Year) -->
+            <!-- Step 2: Date (Day, Month & Year) -->
             <div class="wizard-step-pane hidden" id="wstep-2">
-              <h3>Program Ki Date Kya Hai? (Month &amp; Year)</h3>
-              <p class="step-sub">Agar booking <strong>3 mahine pehle</strong> ki hai to aapko <strong>Flat 5% Discount</strong> milega:</p>
+              <h3>What Is Your Event Date? (Month &amp; Year)</h3>
+              <p class="step-sub">Book <strong>3+ months in advance</strong> to unlock a <strong>Flat 5% Early-Bird Discount</strong>:</p>
               <div class="date-3col">
                 <div class="form-group">
                   <label for="inqDay">Day (Optional)</label>
                   <select id="inqDay">
-                    <option value="">Date Fix Nahi</option>
+                    <option value="">Flexible / Not Fixed</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -152,44 +164,44 @@
                 </div>
               </div>
               <div id="earlyBirdAlert" class="early-bird-banner hidden">
-                🎉 Congratulations! 3+ Mahine Pehle Booking par aapko <strong>Flat 5% Early-Bird Discount</strong> unlock ho gaya!
+                🎉 Congratulations! Your date unlocks a <strong>Flat 5% Early-Bird Advance Discount</strong>!
               </div>
               <div class="wizard-nav-row two-col">
-                <button type="button" class="btn btn-ghost" data-goto="1">&larr; Peeche</button>
-                <button type="button" class="btn btn-gold" id="nextToStep3">Aage: Budget Batayein &rarr;</button>
+                <button type="button" class="btn btn-ghost" data-goto="1">&larr; Back</button>
+                <button type="button" class="btn btn-gold" id="nextToStep3">Next: Your Budget &rarr;</button>
               </div>
             </div>
 
-            <!-- Step 3: Budget Kya Hai? -->
+            <!-- Step 3: Budget -->
             <div class="wizard-step-pane hidden" id="wstep-3">
-              <h3>Aapka Budget Kya Hai?</h3>
-              <p class="step-sub">Apna package ya budget batayein — Half Advance par <strong>5% se 8% tak discount</strong> paayein:</p>
+              <h3>What Is Your Budget?</h3>
+              <p class="step-sub">Share your budget or preferred package — enjoy <strong>5% to 8% off</strong> on half advance payment:</p>
 
               <div class="form-group">
-                <label for="inqBudget">Package / Budget Select Ya Type Karein *</label>
+                <label for="inqBudget">Select Tier or Enter Budget *</label>
                 <div class="budget-presets" id="budgetPresets">
                   <button type="button" class="preset-chip" data-budget="Silver Package">🥈 Silver Package</button>
                   <button type="button" class="preset-chip" data-budget="Gold Package">🥇 Gold (Most Popular)</button>
                   <button type="button" class="preset-chip" data-budget="Diamond Package">💎 Diamond VIP</button>
                   <button type="button" class="preset-chip" data-budget="Discuss on WhatsApp">💬 Discuss on WhatsApp</button>
                 </div>
-                <input type="text" id="inqBudget" placeholder="Apna budget likhein (e.g. Custom budget)" />
+                <input type="text" id="inqBudget" placeholder="Enter your custom budget" />
               </div>
 
               <label class="advance-offer-check" style="margin-top:10px;">
                 <input type="checkbox" id="halfAdvanceOpt" checked />
-                <span>🎁 Haan, main <strong>Half Advance Payment</strong> par <strong>5%–8% Discount</strong> lena chahta/chahti hu</span>
+                <span>🎁 Yes, apply the <strong>5%–8% Instant Discount</strong> with <strong>Half Advance Payment</strong></span>
               </label>
 
               <div class="wizard-nav-row two-col">
-                <button type="button" class="btn btn-ghost" data-goto="2">&larr; Peeche</button>
-                <button type="button" class="btn btn-gold" id="nextToStep4">Aage: Kaha Hai &amp; Submit &rarr;</button>
+                <button type="button" class="btn btn-ghost" data-goto="2">&larr; Back</button>
+                <button type="button" class="btn btn-gold" id="nextToStep4">Next: Location &amp; Submit &rarr;</button>
               </div>
             </div>
 
-            <!-- Step 4: Kaha Hai? & Mobile Number -> Submit -->
+            <!-- Step 4: Location & Mobile Number -> Submit -->
             <div class="wizard-step-pane hidden" id="wstep-4">
-              <h3>Program / Shoot Kaha Hai?</h3>
+              <h3>What Is Your Event Location?</h3>
               <div id="wizardSummaryStrip" class="summary-strip"></div>
 
               <div class="form-group">
@@ -199,7 +211,7 @@
 
               <div class="form-row-2" style="margin-top:10px;">
                 <div class="form-group">
-                  <label for="inqName">Aapka Naam</label>
+                  <label for="inqName">Your Name</label>
                   <input type="text" id="inqName" placeholder="e.g. Rahul Sharma" />
                 </div>
                 <div class="form-group">
@@ -212,11 +224,11 @@
               </div>
 
               <div class="form-group" style="margin-top:10px;">
-                <input type="text" id="inqNotes" placeholder="Extra requirement ya notes (Optional)" />
+                <input type="text" id="inqNotes" placeholder="Extra requirements or notes (Optional)" />
               </div>
 
               <div class="wizard-nav-row two-col">
-                <button type="button" class="btn btn-ghost" data-goto="3">&larr; Peeche</button>
+                <button type="button" class="btn btn-ghost" data-goto="3">&larr; Back</button>
                 <button type="submit" class="btn btn-gold" id="submitInquiryBtn">✓ Submit &amp; Claim Offers</button>
               </div>
             </div>
@@ -225,7 +237,7 @@
           <!-- Success Box after Submit -->
           <div id="inquirySuccessBox" class="success-box hidden">
             <h4>✓ Booking Request Confirmed in Oneclick.com Inbox!</h4>
-            <p id="inquirySuccessMsg">Aapki request hamare Owner Inbox me save ho gayi hai. Ek click me seedha WhatsApp par jud sakte hain:</p>
+            <p id="inquirySuccessMsg">Your request is saved in our studio inbox. Tap below to message us directly on WhatsApp:</p>
             <div class="success-actions">
               <a id="successWaBtn" href="https://api.whatsapp.com/send?phone=918840886358" class="btn btn-wa btn-sm direct-wa-link">💬 Direct WhatsApp</a>
               <button type="button" id="submitAnotherBtn" class="btn btn-ghost btn-sm">+ New Inquiry</button>
@@ -235,64 +247,70 @@
       </div>
     </section>
 
-    <!-- Exclusive Client Offers (Human Psychology Privileges) -->
+    <!-- Exclusive Client Offers -->
     <section id="offers" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Client Privilege &amp; Savings</span>
-          <h2>Special <span class="gold">Booking Offers</span> Jo Har Client Ko Pasand Aate Hain</h2>
-          <p>Transparent rules, bina kisi hidden charge ke — sahi planning par aapko extra discounts aur free deliverables milte hain.</p>
+          <span class="section-kicker">Client Privileges &amp; Savings</span>
+          <h2>Exclusive <span class="gold">Booking Offers</span> for Every Client</h2>
+          <p>Transparent booking rewards with zero hidden terms — plan smartly and unlock instant discounts plus complimentary reels.</p>
         </div>
 
         <div class="offers-grid-3d">
           <article class="offer-card-3d card-3d">
             <span class="offer-tag">Half Advance Privilege</span>
-            <h3>5% se 8% Instant Discount</h3>
-            <p>Booking confirm karte waqt <strong>Half (50%) Advance Payment</strong> karne par Silver me <strong>5%</strong>, Gold me <strong>7%</strong>, aur Diamond me <strong>8%</strong> tak ka seedha discount milta hai.</p>
+            <h3>5% to 8% Instant Discount</h3>
+            <p>Confirm your shoot with a <strong>50% Half Advance Payment</strong> and receive <strong>5% off</strong> on Silver, <strong>7% off</strong> on Gold, or <strong>8% off</strong> on Diamond packages.</p>
           </article>
 
           <article class="offer-card-3d card-3d">
             <span class="offer-tag">Early-Bird Reward</span>
-            <h3>3 Mahine Pehle: Flat 5% Off</h3>
-            <p>Agar aap apna program kam se kam <strong>3 mahine pehle</strong> book karte hain, to aapko <strong>Flat 5% Discount</strong> aur aapki date ka 100% locked priority slot milta hai.</p>
+            <h3>Book 3 Months Early: Flat 5% Off</h3>
+            <p>Reserve your event date at least <strong>3 months in advance</strong> to unlock a guaranteed <strong>Flat 5% Discount</strong> and a locked priority crew slot.</p>
           </article>
 
           <article class="offer-card-3d card-3d">
             <span class="offer-tag">Smart Combo Bonus</span>
-            <h3>2+ Services par Free Reels</h3>
-            <p>Wedding + Pre-Wedding ya Candid + Cinematic saath book karne par aapko <strong>2 Express Instagram Reels bilkul FREE</strong> milti hain (24–48 hr delivery).</p>
+            <h3>Free Reels on 2+ Services</h3>
+            <p>Combine any 2 or more services (such as Wedding + Pre-Wedding or Candid + Cinematic) and get <strong>2 Express Instagram Reels FREE</strong> (24–48 hr delivery).</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Services Divided into Silver, Gold & Diamond Packages (No Prices) -->
+    <!-- Services Grid (Silver, Gold, Diamond hidden until user clicks Wedding or a service!) -->
     <section id="services" class="section">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">3 Packages • Zero Fixed Prices</span>
-          <h2>Hamare Kaam Aur <span class="gold">Silver • Gold • Diamond</span> Packages</h2>
-          <p>Har kaam ko 3 trusted packages (<strong>Silver</strong>, <strong>Gold</strong>, <strong>Diamond</strong>) me baanta gaya hai. Koi fixed price nahi — package chunein aur apna discount unlock karein.</p>
+          <span class="section-kicker">Our Services &bull; Click to Reveal Packages</span>
+          <h2>Explore Our <span class="gold">Photography &amp; Video</span> Services</h2>
+          <p>Click on <strong>Wedding</strong> (or any service below) to view and choose between its <strong>Silver</strong>, <strong>Gold</strong>, and <strong>Diamond</strong> package options.</p>
         </div>
 
-        <div class="filter-tabs" id="partTabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tier="all">All 3 Packages (Silver • Gold • Diamond)</button>
-          <button type="button" class="tab-btn" data-tier="silver">🥈 Silver (5% Half-Adv Off)</button>
-          <button type="button" class="tab-btn" data-tier="gold">🥇 Gold (7% Half-Adv Off)</button>
-          <button type="button" class="tab-btn" data-tier="diamond">💎 Diamond (8% Half-Adv Off)</button>
-        </div>
+        <div id="servicesGrid" class="services-cards-grid"></div>
 
-        <div id="servicesContainer" class="works-packages-list"></div>
+        <!-- Hidden Package Selector Drawer (Opens when user clicks Wedding or any service) -->
+        <div id="servicePackageDrawer" class="package-drawer hidden">
+          <div class="package-drawer-head">
+            <div>
+              <span class="badge-gold" id="drawerServiceBadge">Package Options</span>
+              <h3 id="drawerServiceTitle">Wedding — Choose Your Package</h3>
+              <p id="drawerServiceDesc"></p>
+            </div>
+            <button type="button" id="closePackageDrawerBtn" class="modal-close" aria-label="Close package options">&times;</button>
+          </div>
+          <div id="drawerTierCards" class="tier-grid-3"></div>
+        </div>
       </div>
     </section>
 
-    <!-- Workflow: Kaam Karne Ka Tarika -->
+    <!-- Workflow: How We Work -->
     <section id="workflow" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">100% Transparent Process</span>
-          <h2>Hamare Kaam Karne Ka <span class="gold">Bharosemand Tarika</span></h2>
-          <p>Pehle din se lekar final delivery tak har cheez clear rehti hai — taaki aapko 100% sukoon aur trust rahe.</p>
+          <h2>How We Work — <span class="gold">4 Trusted Steps</span></h2>
+          <p>Every step from booking to final 4K digital delivery is clear, reliable, and stress-free.</p>
         </div>
         <div class="workflow-grid" id="workflowGrid"></div>
       </div>
@@ -305,7 +323,7 @@
           <div>
             <span class="section-kicker">Real Work Showcase</span>
             <h2>Selected <span class="gold">Photos &amp; Videos</span></h2>
-            <p>Oneclick.com ke recent shoots, reels, car deliveries aur cinematic films yahan dekhein.</p>
+            <p>Explore recent weddings, reels, car deliveries, and cinematic films by Oneclick.com.</p>
           </div>
           <div class="portfolio-filters" id="portfolioFilters">
             <button type="button" class="chip active" data-filter="all">All</button>
@@ -326,15 +344,15 @@
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">Client Trust Portal</span>
-          <h2>Sirf <span class="gold">Mobile Number</span> Se Apni Booking Track Karein</h2>
-          <p>Koi bhi confusion nahi — apna mobile number daalkar apni inquiry ka live status aur studio ka reply check karein.</p>
+          <h2>Track Your Booking with <span class="gold">Only Your Mobile Number</span></h2>
+          <p>No password needed — enter your 10-digit mobile number to check your booking status and studio replies.</p>
         </div>
 
         <div class="card-panel client-login-standalone card-3d">
           <form id="clientLoginForm" class="client-login-inline">
             <div class="phone-input-wrap" style="flex:1;">
               <span class="country-prefix">+91</span>
-              <input type="tel" id="loginMobileInput" maxlength="14" placeholder="Apna 10-digit mobile number daalein" required />
+              <input type="tel" id="loginMobileInput" maxlength="14" placeholder="Enter your 10-digit mobile number" required />
             </div>
             <button type="submit" class="btn btn-gold">Login with Mobile Number</button>
           </form>
@@ -369,7 +387,7 @@
           </span>
           <span class="brand-text">One<span class="gold">click.com</span></span>
         </div>
-        <p class="footer-note">Trusted Photography &amp; Video Editing &bull; Direct Connect via WhatsApp</p>
+        <p class="footer-note">Trusted Photography &amp; Video Editing Studio &bull; Direct Connect via WhatsApp</p>
       </div>
       <div class="footer-links">
         <a id="footerWaBtn" href="https://api.whatsapp.com/send?phone=918840886358" class="btn btn-wa btn-sm direct-wa-link">💬 Direct WhatsApp</a>
@@ -381,7 +399,7 @@
   <!-- Mobile Sticky Contact Bar -->
   <div class="mobile-sticky-bar">
     <a id="stickyWaBtn" href="https://api.whatsapp.com/send?phone=918840886358" class="sticky-btn wa direct-wa-link">💬 Direct WhatsApp</a>
-    <a href="#top" class="sticky-btn book">Start Booking</a>
+    <a href="#top" class="sticky-btn book">📅 Start Booking</a>
   </div>
 
   <!-- Media Lightbox Modal -->
@@ -414,14 +432,14 @@
 
       <!-- Admin Login View -->
       <div id="adminLoginView" class="admin-login-view">
-        <p>Sirf website owner hi yahan se client notification inbox dekh sakte hain, 1-click call/reply kar sakte hain, aur photos/videos upload kar sakte hain.</p>
+        <p>Owner access only: view incoming client notifications, call or reply via WhatsApp in 1 click, and upload showcase photos or videos.</p>
         <form id="adminLoginForm" class="stack-form">
           <div class="form-group">
             <label for="adminPasswordInput">Owner Password</label>
             <input type="password" id="adminPasswordInput" placeholder="Enter owner password" required />
           </div>
           <button type="submit" class="btn btn-gold btn-block">Unlock Owner Inbox</button>
-          <p class="hint-text">Default starter password: <code>onefilm2026</code> (Meta Ads &amp; Settings tab se change kar sakte hain)</p>
+          <p class="hint-text">Default starter password: <code>onefilm2026</code> (can be changed in Meta Ads &amp; Services tab)</p>
         </form>
       </div>
 
@@ -446,7 +464,7 @@
           </div>
 
           <div class="leads-toolbar">
-            <input type="search" id="leadSearchInput" placeholder="Search by name, mobile, location, service or month..." />
+            <input type="search" id="leadSearchInput" placeholder="Search by name, mobile, location, work, or month..." />
             <select id="leadStatusFilter">
               <option value="all">All Notifications</option>
               <option value="unread">Unread Only</option>
@@ -462,7 +480,7 @@
         <!-- Tab 2: Owner-Only Photo & Video Upload -->
         <div id="atab-upload" class="admin-tab-pane hidden">
           <form id="adminUploadForm" class="upload-form card-subpanel">
-            <h4>Upload New Photo or Video (Sirf Owner Ke Liye)</h4>
+            <h4>Upload New Photo or Video (Owner Only)</h4>
             <div class="form-row-2">
               <div class="form-group">
                 <label for="upTitle">Title</label>
@@ -502,7 +520,7 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="upExternalUrl">Ya Direct Video/Image URL (Optional)</label>
+                <label for="upExternalUrl">Or Direct Video/Image URL (Optional)</label>
                 <input type="url" id="upExternalUrl" placeholder="https://... (.mp4 or image link)" />
               </div>
               <div class="form-group">
@@ -524,7 +542,7 @@
         <div id="atab-settings" class="admin-tab-pane hidden">
           <div class="card-subpanel meta-ad-box">
             <h4>Meta Ad Connect URL (Copy for Facebook / Instagram Ad)</h4>
-            <p>Jab aap Meta Ad chalayein, to Ad ke "Website URL" me yeh UTM link paste karein — isse har client inquiry me pata chalega ki client Meta Ad se aaya hai:</p>
+            <p>Paste this UTM link as your Website URL in Meta Ads Manager so every incoming client lead automatically shows which ad brought them:</p>
             <div class="copy-row">
               <input type="text" id="metaAdUtmUrl" readonly />
               <button type="button" id="copyMetaUrlBtn" class="btn btn-outline-gold btn-sm">Copy Ad URL</button>

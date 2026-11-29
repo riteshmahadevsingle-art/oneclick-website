@@ -29,7 +29,8 @@
     parts: [],
     services: [],
     portfolio: [],
-    activeTier: 'all',
+    expandedServiceId: null,
+    weddingTier: '',
     portfolioFilter: 'all',
     wizardStep: 1,
     selectedServices: new Set(),
@@ -198,10 +199,9 @@
     return eligible;
   }
 
-  // Subtle 3D tilt effect on desktop cards
   function init3DCards() {
     if (window.matchMedia('(pointer: coarse)').matches) return;
-    document.querySelectorAll('.card-3d, .tier-card, .workflow-card').forEach((card) => {
+    document.querySelectorAll('.card-3d, .tier-card, .workflow-card, .svc-overview-card').forEach((card) => {
       if (card._tiltBound) return;
       card._tiltBound = true;
       card.addEventListener('mousemove', (e) => {
@@ -216,14 +216,14 @@
     });
   }
 
-  // New Order: 1. Kaam -> 2. Date -> 3. Budget -> 4. Kaha Hai
+  // Order: 1. Work -> 2. Date -> 3. Budget -> 4. Location
   function goToWizardStep(step) {
     state.wizardStep = step;
     const labels = {
-      1: 'Step 1 of 4 • Kya Karwana Hai?',
-      2: 'Step 2 of 4 • Date (Month & Year)',
-      3: 'Step 3 of 4 • Aapka Budget Kya Hai?',
-      4: 'Step 4 of 4 • Kaha Hai & Submit'
+      1: 'Step 1 of 4 • Select Work',
+      2: 'Step 2 of 4 • Event Date (Month & Year)',
+      3: 'Step 3 of 4 • Your Budget',
+      4: 'Step 4 of 4 • Event Location & Submit'
     };
     $('wizardStepLabel').textContent = labels[step] || labels[1];
 
@@ -243,7 +243,12 @@
   }
 
   function getSelectedServicesList() {
-    const list = Array.from(state.selectedServices);
+    const list = Array.from(state.selectedServices).map((name) => {
+      if (name === 'Wedding' && state.weddingTier) {
+        return `Wedding (${state.weddingTier} Package)`;
+      }
+      return name;
+    });
     const other = $('inqOtherService').value.trim();
     if (other) list.push(other);
     return list;
@@ -265,6 +270,14 @@
     $('wizardSummaryStrip').textContent = `${svcs.join(', ') || 'Select Work'} • ${dt} • ${bdg}${early}${adv}`;
   }
 
+  function updateWeddingInlineVisibility() {
+    const hasWedding = state.selectedServices.has('Wedding');
+    $('weddingTierInline').classList.toggle('hidden', !hasWedding);
+    $('weddingTierBtns').querySelectorAll('.tier-pick-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-tier') === state.weddingTier);
+    });
+  }
+
   async function loadBootstrap() {
     const data = await api('/bootstrap');
     state.settings = data.settings || {};
@@ -274,10 +287,10 @@
     state.portfolio = data.portfolio || [];
 
     const wa = state.settings.whatsappNumber || '8840886358';
-    $('headerWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe shoot ke baare me jaankari chahiye.');
-    $('heroWaLink').href = waLink(wa, 'Namaste Oneclick.com! Maine aapki website dekhi, shoot book karna hai.');
-    $('footerWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe WhatsApp par baat karni hai.');
-    $('stickyWaBtn').href = waLink(wa, 'Namaste Oneclick.com! Mujhe shoot ke baare me baat karni hai.');
+    $('headerWaBtn').href = waLink(wa, 'Namaste Oneclick.com! I would like to inquire about a shoot.');
+    $('heroWaLink').href = waLink(wa, 'Namaste Oneclick.com! I saw your website and want to book a shoot.');
+    $('footerWaBtn').href = waLink(wa, 'Namaste Oneclick.com! I would like to connect on WhatsApp.');
+    $('stickyWaBtn').href = waLink(wa, 'Namaste Oneclick.com! I would like to inquire about a shoot.');
     attachDirectWaHandlers();
 
     initMetaPixel(state.settings.metaPixelId);
@@ -303,70 +316,113 @@
       .join('');
   }
 
+  // Services Overview Grid (Silver, Gold, Diamond hidden until user clicks Wedding or any service!)
   function renderServices() {
-    const tiersToShow =
-      state.activeTier === 'all'
-        ? TIER_META
-        : TIER_META.filter((t) => t.key === state.activeTier);
-
-    $('servicesContainer').innerHTML = state.services
+    $('servicesGrid').innerHTML = state.services
       .map((svc) => {
         const icon = SERVICE_ICONS[svc.name] || '✦';
-        const pkgs = svc.packages || {};
+        const isActive = state.expandedServiceId === svc.id;
+        const btnLabel =
+          svc.id === 'wedding'
+            ? 'View Silver • Gold • Diamond →'
+            : 'Choose Package Options →';
         return `
-          <article class="work-package-row">
-            <div class="work-row-head">
-              <div>
-                <h3>${icon} ${escapeHtml(svc.name)}</h3>
-                <p>${escapeHtml(svc.description)}</p>
-              </div>
+          <article class="svc-overview-card card-3d ${isActive ? 'active-svc' : ''}" data-svc-id="${escapeHtml(svc.id)}">
+            <div>
               <span class="service-turnaround">⏱ ${escapeHtml(svc.turnaround)}</span>
+              <h3>${icon} ${escapeHtml(svc.name)}</h3>
+              <p>${escapeHtml(svc.description)}</p>
             </div>
-            <div class="tier-grid-3">
-              ${tiersToShow
-                .map((tier) => {
-                  const items = pkgs[tier.key] || svc.highlights || [];
-                  const tierTitle = tier.key.charAt(0).toUpperCase() + tier.key.slice(1);
-                  return `
-                    <div class="tier-card ${tier.css} card-3d">
-                      <div>
-                        <div class="tier-head-row">
-                          <span class="tier-badge">${tier.label}</span>
-                          <span class="tier-popular-tag">${tier.badge}</span>
-                        </div>
-                        <ul class="tier-list">
-                          ${items.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
-                        </ul>
-                      </div>
-                      <button type="button" class="btn ${tier.btnClass} btn-block select-service-btn" data-service="${escapeHtml(svc.name)}" data-tier="${escapeHtml(tierTitle)}">
-                        Select ${escapeHtml(tierTitle)} &amp; Claim Offer &rarr;
-                      </button>
-                    </div>
-                  `;
-                })
-                .join('')}
-            </div>
+            <button type="button" class="btn ${isActive ? 'btn-gold' : 'btn-outline-gold'} btn-sm btn-block">
+              ${btnLabel}
+            </button>
           </article>
         `;
       })
       .join('');
 
-    document.querySelectorAll('.select-service-btn').forEach((btn) => {
+    document.querySelectorAll('.svc-overview-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const svcId = card.getAttribute('data-svc-id');
+        openPackageDrawer(svcId);
+      });
+    });
+
+    if (state.expandedServiceId) {
+      renderPackageDrawer(state.expandedServiceId);
+    }
+
+    init3DCards();
+  }
+
+  function openPackageDrawer(svcId) {
+    state.expandedServiceId = svcId;
+    renderServices();
+    renderPackageDrawer(svcId);
+    $('servicePackageDrawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderPackageDrawer(svcId) {
+    const svc = state.services.find((s) => s.id === svcId);
+    if (!svc) {
+      $('servicePackageDrawer').classList.add('hidden');
+      return;
+    }
+
+    const icon = SERVICE_ICONS[svc.name] || '✦';
+    $('drawerServiceBadge').textContent = `3 Exclusive Tiers • ${svc.turnaround}`;
+    $('drawerServiceTitle').textContent = `${icon} ${svc.name} — Choose Silver, Gold, or Diamond`;
+    $('drawerServiceDesc').textContent = svc.description;
+
+    const pkgs = svc.packages || {};
+    $('drawerTierCards').innerHTML = TIER_META.map((tier) => {
+      const items = pkgs[tier.key] || [];
+      const tierTitle = tier.key.charAt(0).toUpperCase() + tier.key.slice(1);
+      return `
+        <div class="tier-card ${tier.css} card-3d">
+          <div>
+            <div class="tier-head-row">
+              <span class="tier-badge">${tier.label}</span>
+              <span class="tier-popular-tag">${tier.badge}</span>
+            </div>
+            <ul class="tier-list">
+              ${items.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
+            </ul>
+          </div>
+          <button type="button" class="btn ${tier.btnClass} btn-block choose-tier-btn" data-service="${escapeHtml(svc.name)}" data-tier="${escapeHtml(tierTitle)}">
+            Choose ${escapeHtml(tierTitle)} &rarr;
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    $('servicePackageDrawer').classList.remove('hidden');
+
+    document.querySelectorAll('.choose-tier-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const svcName = btn.getAttribute('data-service');
         const tierName = btn.getAttribute('data-tier');
         state.selectedServices.add(svcName);
+        if (svcName === 'Wedding') {
+          state.weddingTier = tierName;
+        }
         renderServiceCheckboxes();
         $('inqBudget').value = `${tierName} Package`;
         goToWizardStep(1);
         trackMetaEvent('ViewContent', { content_name: `${svcName} - ${tierName}` });
         $('top').scrollIntoView({ behavior: 'smooth' });
-        showToast(`${svcName} (${tierName}) select ho gaya! Ab Date aur Budget confirm karein.`);
+        showToast(`${svcName} (${tierName} Package) selected!`);
       });
     });
 
     init3DCards();
   }
+
+  $('closePackageDrawerBtn').addEventListener('click', () => {
+    state.expandedServiceId = null;
+    $('servicePackageDrawer').classList.add('hidden');
+    renderServices();
+  });
 
   function renderServiceCheckboxes() {
     $('serviceCheckboxes').innerHTML = state.services
@@ -386,11 +442,32 @@
     $('serviceCheckboxes').querySelectorAll('input[type="checkbox"]').forEach((cb) => {
       cb.addEventListener('change', () => {
         if (cb.checked) state.selectedServices.add(cb.value);
-        else state.selectedServices.delete(cb.value);
+        else {
+          state.selectedServices.delete(cb.value);
+          if (cb.value === 'Wedding') state.weddingTier = '';
+        }
         cb.closest('.wizard-opt').classList.toggle('checked', cb.checked);
+        updateWeddingInlineVisibility();
       });
     });
+
+    updateWeddingInlineVisibility();
   }
+
+  $('weddingTierBtns').querySelectorAll('.tier-pick-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tier = btn.getAttribute('data-tier');
+      state.weddingTier = tier;
+      $('inqBudget').value = `${tier} Package`;
+      updateWeddingInlineVisibility();
+      showToast(`Wedding ${tier} Package selected!`);
+    });
+  });
+
+  $('heroStartBookingBtn').addEventListener('click', () => {
+    goToWizardStep(1);
+    $('wizardCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 
   function renderPortfolio() {
     const f = state.portfolioFilter;
@@ -401,7 +478,7 @@
     });
 
     if (items.length === 0) {
-      $('portfolioGrid').innerHTML = `<p class="hint-text">Is category me abhi koi upload nahi hai.</p>`;
+      $('portfolioGrid').innerHTML = `<p class="hint-text">No uploads in this category yet.</p>`;
       return;
     }
 
@@ -450,7 +527,7 @@
     if (!$('inqMobile').value) $('inqMobile').value = mobile;
 
     if (!inquiries || inquiries.length === 0) {
-      $('clientInquiriesList').innerHTML = `<p class="hint-text">Is number par abhi koi booking nahi mili. Upar step-by-step form se apni booking bhejein!</p>`;
+      $('clientInquiriesList').innerHTML = `<p class="hint-text">No bookings found for this number yet. Submit a new booking above!</p>`;
       return;
     }
 
@@ -463,7 +540,7 @@
           <span class="status-pill">${escapeHtml(inq.status)}</span>
         </div>
         <div class="hint-text">
-          <strong>Kya Karwana Hai:</strong> ${escapeHtml((inq.services || []).join(', '))}<br/>
+          <strong>Work:</strong> ${escapeHtml((inq.services || []).join(', '))}<br/>
           <strong>Date:</strong> ${escapeHtml(inq.eventDate)} &bull; <strong>Budget:</strong> ${escapeHtml(inq.budget)}<br/>
           <strong>Location:</strong> ${escapeHtml(inq.location)}
         </div>
@@ -478,7 +555,7 @@
             `
                 )
                 .join('')
-            : `<div class="hint-text" style="margin-top:8px;">Studio reply ka intezaar hai...</div>`
+            : `<div class="hint-text" style="margin-top:8px;">Waiting for studio reply...</div>`
         }
       </div>
     `
@@ -500,10 +577,14 @@
     }
   }
 
-  // Wizard Step Navigation (1. Kaam -> 2. Date -> 3. Budget -> 4. Kaha Hai)
+  // Wizard Step Navigation (1. Work -> 2. Date -> 3. Budget -> 4. Location)
   $('nextToStep2').addEventListener('click', () => {
     if (getSelectedServicesList().length === 0) {
-      showToast('Pehle select karein ki aapko kya karwana hai!');
+      showToast('Please select at least one work/service first!');
+      return;
+    }
+    if (state.selectedServices.has('Wedding') && !state.weddingTier) {
+      showToast('Please choose Silver, Gold, or Diamond for your Wedding package!');
       return;
     }
     goToWizardStep(2);
@@ -515,7 +596,7 @@
 
   $('nextToStep3').addEventListener('click', () => {
     if (!$('inqMonth').value) {
-      showToast('Kripya program ka Month select karein.');
+      showToast('Please select your event Month.');
       $('inqMonth').focus();
       return;
     }
@@ -524,7 +605,7 @@
 
   $('nextToStep4').addEventListener('click', () => {
     if (!$('inqBudget').value.trim()) {
-      showToast('Kripya apna budget ya package select karein.');
+      showToast('Please select a package or enter your budget.');
       $('inqBudget').focus();
       return;
     }
@@ -540,17 +621,17 @@
     pill.addEventListener('click', () => {
       const target = Number(pill.getAttribute('data-step'));
       if (target > 1 && getSelectedServicesList().length === 0) {
-        showToast('Pehle Step 1 me batayein kya karwana hai.');
+        showToast('Please select your work in Step 1 first.');
         return;
       }
       if (target > 2 && !$('inqMonth').value) {
         goToWizardStep(2);
-        showToast('Pehle Step 2 me Month aur Year chunein.');
+        showToast('Please select Month and Year in Step 2 first.');
         return;
       }
       if (target > 3 && !$('inqBudget').value.trim()) {
         goToWizardStep(3);
-        showToast('Pehle Step 3 me Budget ya Package batayein.');
+        showToast('Please enter or select your budget in Step 3 first.');
         return;
       }
       goToWizardStep(target);
@@ -608,7 +689,7 @@
     const services = getSelectedServicesList();
     if (services.length === 0) {
       goToWizardStep(1);
-      showToast('Kripya batayein kya karwana hai.');
+      showToast('Please select at least one work/service.');
       return;
     }
     const eventMonth = $('inqMonth').value;
@@ -616,18 +697,18 @@
     const eventDay = $('inqDay').value;
     if (!eventMonth || !eventYear) {
       goToWizardStep(2);
-      showToast('Kripya Month aur Year select karein.');
+      showToast('Please select Month and Year.');
       return;
     }
     const budget = $('inqBudget').value.trim();
     if (!budget) {
       goToWizardStep(3);
-      showToast('Kripya apna budget ya package batayein.');
+      showToast('Please enter or select your budget.');
       return;
     }
     const location = $('inqLocation').value.trim();
     if (!location) {
-      showToast('Kripya batayein program kaha hai.');
+      showToast('Please enter your event location.');
       $('inqLocation').focus();
       return;
     }
@@ -670,7 +751,7 @@
       localStorage.setItem('onefilm_client_token', data.clientToken);
       localStorage.setItem('onefilm_client_mobile', data.inquiry.mobile);
 
-      const waMsg = `Namaste Oneclick.com! Maine booking bheji hai (${data.inquiry.id}).\nKaam: ${services.join(', ')}\nDate: ${payload.eventDate}\nBudget: ${budget}\nLocation: ${location}${offerTags.length ? `\nOffers: ${offerTags.join(', ')}` : ''}`;
+      const waMsg = `Namaste Oneclick.com! I submitted a booking (${data.inquiry.id}).\nWork: ${services.join(', ')}\nDate: ${payload.eventDate}\nBudget: ${budget}\nLocation: ${location}${offerTags.length ? `\nOffers: ${offerTags.join(', ')}` : ''}`;
       $('successWaBtn').href = waLink(state.settings.whatsappNumber, waMsg);
       attachDirectWaHandlers();
 
@@ -679,7 +760,7 @@
       $('inquirySuccessBox').classList.remove('hidden');
 
       await restoreClientSession();
-      showToast('Notification Oneclick.com Inbox me bhej diya gaya hai!');
+      showToast('Notification sent to Oneclick.com Inbox!');
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -690,6 +771,7 @@
   $('submitAnotherBtn').addEventListener('click', () => {
     $('inquiryForm').reset();
     state.selectedServices.clear();
+    state.weddingTier = '';
     renderServiceCheckboxes();
     $('earlyBirdAlert').classList.add('hidden');
     $('budgetPresets').querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
@@ -697,16 +779,6 @@
     $('inquiryForm').classList.remove('hidden');
     $('wizardProgress').classList.remove('hidden');
     goToWizardStep(1);
-  });
-
-  // Silver / Gold / Diamond Tier Tabs
-  $('partTabs').querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      $('partTabs').querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.activeTier = btn.getAttribute('data-tier');
-      renderServices();
-    });
   });
 
   // Portfolio Filters
@@ -753,7 +825,7 @@
         playNotificationChime();
         const msg = latest
           ? `New Client: ${latest.name} (${(latest.services || []).join(', ')}) — ${latest.location}`
-          : 'Nayi client inquiry inbox me aayi hai!';
+          : 'New client inquiry arrived in your inbox!';
         showToast(`🔔 ${msg}`);
         if (window.Notification && Notification.permission === 'granted') {
           new Notification('Oneclick.com — New Lead Notification', { body: msg });
@@ -875,11 +947,11 @@
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
       new Notification('Oneclick.com Alerts Enabled', {
-        body: 'Nayi client inquiry aate hi aapko turant notification milega.'
+        body: 'You will receive instant notifications whenever a new client inquiry arrives.'
       });
       showToast('Live browser notifications & sound enabled!');
     } else {
-      showToast('Sound alert active; browser notification permission blocked hai.');
+      showToast('Sound alert active; browser notification permission is blocked.');
     }
   });
 
@@ -901,14 +973,14 @@
     });
 
     if (filtered.length === 0) {
-      $('adminLeadsList').innerHTML = `<p class="hint-text">Inbox me abhi koi matching notification nahi hai.</p>`;
+      $('adminLeadsList').innerHTML = `<p class="hint-text">No matching notifications in inbox yet.</p>`;
       return;
     }
 
     $('adminLeadsList').innerHTML = filtered
       .map((inq) => {
         const isUnread = inq.isRead === false;
-        const defaultReply = `Namaste ${inq.name}! Oneclick.com se baat kar rahe hain. Aapki ${inq.services.join(', ')} inquiry (${inq.eventDate}, ${inq.location}, Budget: ${inq.budget}) mil gayi hai.`;
+        const defaultReply = `Namaste ${inq.name}! Thanks for contacting Oneclick.com. We received your inquiry for ${inq.services.join(', ')} (${inq.eventDate}, ${inq.location}, Budget: ${inq.budget}).`;
         const utmText = inq.utm && inq.utm.utm_source ? `📣 Ad: ${inq.utm.utm_source} ${inq.utm.utm_campaign || ''}` : 'Direct Website';
         return `
           <div class="lead-card ${isUnread ? 'unread-lead' : ''}" data-inq-id="${escapeHtml(inq.id)}">
@@ -926,12 +998,12 @@
             </div>
 
             <div class="lead-meta-grid">
-              <div><strong>Kya Karwana Hai:</strong> ${escapeHtml((inq.services || []).join(', '))}</div>
+              <div><strong>Work:</strong> ${escapeHtml((inq.services || []).join(', '))}</div>
               <div><strong>Date (Month/Year):</strong> ${escapeHtml(inq.eventDate)}</div>
               <div><strong>Budget / Package:</strong> ${escapeHtml(inq.budget)}</div>
-              <div><strong>Kaha Hai:</strong> ${escapeHtml(inq.location)}</div>
+              <div><strong>Location:</strong> ${escapeHtml(inq.location)}</div>
             </div>
-            ${inq.notes ? `<p class="hint-text" style="margin-bottom:10px;"><strong>Offers / Note:</strong> ${escapeHtml(inq.notes)}</p>` : ''}
+            ${inq.notes ? `<p class="hint-text" style="margin-bottom:10px;"><strong>Offers / Notes:</strong> ${escapeHtml(inq.notes)}</p>` : ''}
 
             <div class="lead-actions">
               <a href="${telLink(inq.mobile)}" class="btn btn-call btn-sm">📞 1-Click Call Client</a>
@@ -945,7 +1017,7 @@
             </div>
 
             <div class="lead-reply-box">
-              <input type="text" class="reply-input" placeholder="Client ko website portal par message reply likhein..." />
+              <input type="text" class="reply-input" placeholder="Write a message reply for the client portal..." />
               <button type="button" class="btn btn-outline-gold btn-sm send-reply-btn" data-id="${escapeHtml(inq.id)}" data-mobile="${escapeHtml(inq.mobile)}">Send Website Reply</button>
               <button type="button" class="btn btn-wa btn-sm send-reply-wa-btn" data-id="${escapeHtml(inq.id)}" data-mobile="${escapeHtml(inq.mobile)}">Reply + Open WhatsApp</button>
             </div>
@@ -1023,7 +1095,7 @@
       const input = card.querySelector('.reply-input');
       const message = input.value.trim();
       if (!message) {
-        showToast('Pehle reply message likhein.');
+        showToast('Please enter a reply message first.');
         return;
       }
       const id = btn.getAttribute('data-id');
@@ -1119,7 +1191,7 @@
       $('adminUploadForm').reset();
       await loadBootstrap();
       await loadAdminDashboard();
-      showToast('Photo/Video showcase me publish ho gaya!');
+      showToast('Photo/Video published to showcase!');
     } catch (err) {
       showToast(err.message);
     } finally {
