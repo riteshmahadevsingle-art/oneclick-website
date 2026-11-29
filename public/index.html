@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 <body>
   <!-- Trust & Privilege Top Bar -->
@@ -71,34 +71,35 @@
       <div class="hero-glow"></div>
       <div class="container hero-grid hero-wizard-layout">
         <div class="hero-copy">
-          <div class="namaste-pill">🙏 Namaste &bull; Welcome to Oneclick.com</div>
-          <div class="pill-badge">✓ 100% Genuine Studio &bull; Zero Hidden Charges</div>
-          <h1>Capture Every Moment with <span class="gold">Trust &amp; Cinema</span></h1>
-          <p class="hero-sub">
-            Your trusted photography &amp; filmmaking studio for Weddings, Pre-Weddings, Reels, Cinematic Films, Candid Moments, Photoshoots, and Car Deliveries. Tell us your <strong>work</strong>, <strong>date</strong>, <strong>budget</strong>, and <strong>location</strong> in 4 quick steps.
-          </p>
-
-          <div class="trust-checks">
-            <span class="trust-pill">✓ Direct Studio Connection</span>
-            <span class="trust-pill">✓ Client Mobile Tracking Portal</span>
-            <span class="trust-pill">✓ Guaranteed On-Time Delivery</span>
+          <div class="hero-intro-top">
+            <div class="namaste-pill">🙏 Namaste &bull; Welcome to Oneclick.com</div>
+            <h1 class="hero-short-title">Complete Your Booking in <span class="gold">4 Steps</span></h1>
           </div>
 
-          <div class="hero-cta">
-            <button type="button" id="heroStartBookingBtn" class="btn btn-gold btn-lg">📅 Start Booking</button>
-            <a id="heroWaLink" href="https://api.whatsapp.com/send?phone=918840886358" class="btn btn-wa btn-lg direct-wa-link">💬 Direct WhatsApp</a>
-            <button type="button" class="btn btn-outline-light btn-lg share-site-btn">📤 Share Link</button>
-          </div>
-
-          <div class="trust-strip">
-            <div class="trust-item card-3d"><strong>5% – 8% Off</strong><span>On Half Advance Payment</span></div>
-            <div class="trust-item card-3d"><strong>Flat 5% Off</strong><span>Book 3 Months in Advance</span></div>
-            <div class="trust-item card-3d"><strong>Free Bonus</strong><span>Combo Reels on 2+ Services</span></div>
+          <div class="hero-secondary-info">
+            <div class="pill-badge">✓ 100% Genuine Studio &bull; Zero Hidden Charges</div>
+            <div class="hero-cta">
+              <button type="button" id="heroStartBookingBtn" class="btn btn-gold btn-lg">📅 Start Booking</button>
+              <a id="heroWaLink" href="https://api.whatsapp.com/send?phone=918840886358" class="btn btn-wa btn-lg direct-wa-link">💬 Direct WhatsApp</a>
+              <button type="button" class="btn btn-outline-light btn-lg share-site-btn">📤 Share Link</button>
+            </div>
+            <div class="trust-strip">
+              <div class="trust-item card-3d"><strong>5% – 8% Off</strong><span>Half Advance Payment</span></div>
+              <div class="trust-item card-3d"><strong>Flat 5% Off</strong><span>3 Months Advance</span></div>
+              <div class="trust-item card-3d"><strong>Free Bonus</strong><span>2+ Services Reels</span></div>
+            </div>
           </div>
         </div>
 
-        <!-- 3D Guided 4-Step Wizard (Work -> Date -> Budget -> Location) -->
-        <div class="hero-card wizard-card card-3d" id="wizardCard">
+        <!-- Big 3D Start Booking Board (Work -> Date -> Budget -> Location) -->
+        <div class="hero-card wizard-card booking-board card-3d" id="wizardCard">
+          <div class="booking-board-banner">
+            <span class="board-icon">📅</span>
+            <div class="board-title-group">
+              <strong>START BOOKING</strong>
+              <span>Step 1: Work &rarr; Step 2: Date &rarr; Step 3: Budget &rarr; Step 4: Location</span>
+            </div>
+          </div>
           <div class="hero-card-top">
             <span class="meta-tag" id="wizardStepLabel">Step 1 of 4 • Select Work</span>
             <span class="live-dot">● Direct Studio Inbox</span>
@@ -608,6 +609,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/app.js?v=5"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 </html>

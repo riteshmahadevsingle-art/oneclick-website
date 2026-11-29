@@ -1822,3 +1822,100 @@ textarea:focus {
     max-height: 92vh;
   }
 }
+
+/* Mobile-First Hero Short Title & Big Start Booking Board */
+.hero-short-title {
+  font-size: clamp(1.85rem, 4.4vw, 3.35rem);
+  margin-bottom: 14px;
+}
+
+.booking-board {
+  border-top: none;
+  padding-top: 20px;
+}
+
+.booking-board-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, var(--navy), var(--navy-soft));
+  color: #fff;
+  padding: 14px 16px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 24px -8px rgba(20, 33, 61, 0.38);
+}
+
+.board-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.12);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.board-title-group strong {
+  display: block;
+  font-size: 1.12rem;
+  letter-spacing: 0.06em;
+  color: #f5d061;
+}
+
+.board-title-group span {
+  display: block;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 959px) {
+  .hero {
+    padding: 16px 0 34px;
+  }
+
+  .hero-grid {
+    gap: 14px;
+  }
+
+  .hero-copy {
+    display: contents;
+  }
+
+  .hero-intro-top {
+    order: 1;
+    text-align: center;
+  }
+
+  .hero-intro-top .namaste-pill {
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+  }
+
+  .hero-short-title {
+    font-size: 1.72rem;
+    margin-bottom: 4px;
+  }
+
+  .booking-board {
+    order: 2;
+    padding: 16px 14px;
+  }
+
+  .hero-secondary-info {
+    order: 3;
+    margin-top: 6px;
+  }
+
+  .hero-secondary-info .pill-badge {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .hero-secondary-info #heroStartBookingBtn {
+    display: none;
+  }
+}
