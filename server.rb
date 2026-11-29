@@ -368,6 +368,7 @@ def serve_static_file(req, res, base_dir, rel_path)
   mime = "#{mime}; charset=utf-8" if %w[html css js svg json txt].include?(ext)
   size = File.size(full_path)
   res['Content-Type'] = mime
+  res['Cache-Control'] = 'no-cache, must-revalidate' if %w[html css js webmanifest].include?(ext)
   res['Accept-Ranges'] = 'bytes'
 
   range = req['Range']
