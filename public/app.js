@@ -1210,16 +1210,66 @@
     const shareMsg = `Namaste! Complete your booking in 4 steps on Oneclick.com (Wedding, Pre-Wedding, Reels, Candid, Cinematic, Photoshoot & Car Delivery) — 5%–8% Off Half Advance & Flat 5% Early-Bird Offer: ${shareUrl}`;
     const encodedUrl = encodeURIComponent(shareUrl);
     const encodedMsg = encodeURIComponent(shareMsg);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const fbWebUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
 
     $('shareModalUrlInput').value = shareUrl;
-    $('shareWhatsAppSocial').href = `https://api.whatsapp.com/send?text=${encodedMsg}`;
-    $('shareFacebookSocial').href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
-    $('shareTelegramSocial').href = `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent('Oneclick.com — Complete Your Booking in 4 Steps!')}`;
+    $('shareInstagramSocial').href = isMobile ? 'instagram://story-camera' : 'https://www.instagram.com/';
+    $('shareFacebookSocial').href = isMobile ? `fb://facewebmodal/f?href=${encodeURIComponent(fbWebUrl)}` : fbWebUrl;
+    $('shareWhatsAppSocial').href = isMobile ? `whatsapp://send?text=${encodedMsg}` : `https://api.whatsapp.com/send?text=${encodedMsg}`;
+    $('shareTelegramSocial').href = isMobile
+      ? `tg://msg_url?url=${encodedUrl}&text=${encodeURIComponent('Oneclick.com — Complete Your Booking in 4 Steps!')}`
+      : `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent('Oneclick.com — Complete Your Booking in 4 Steps!')}`;
     $('shareXSocial').href = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodeURIComponent('Book Photography, Cinematic Films, Reels & Car Delivery in 4 steps on Oneclick.com!')}`;
     $('shareLinkedInSocial').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
 
     $('shareModal').classList.remove('hidden');
   }
+
+  $('shareInstagramSocial').addEventListener('click', async (e) => {
+    await copyShareLinkToClipboard();
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile) {
+      e.preventDefault();
+      showToast('Link copied! Opening Instagram Story — tap Sticker -> Link -> Paste!');
+      window.location.href = 'instagram://story-camera';
+      setTimeout(() => {
+        window.open('https://www.instagram.com/', '_blank', 'noopener');
+      }, 1400);
+    } else {
+      showToast('Link copied! Paste on Instagram Story or Bio.');
+    }
+  });
+
+  $('shareFacebookSocial').addEventListener('click', async (e) => {
+    const shareUrl = getPublicShareUrl();
+    const fbWebUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile) {
+      e.preventDefault();
+      await copyShareLinkToClipboard();
+      window.location.href = `fb://facewebmodal/f?href=${encodeURIComponent(fbWebUrl)}`;
+      setTimeout(() => {
+        window.location.href = fbWebUrl;
+      }, 1200);
+    }
+  });
+
+  $('shareWhatsAppSocial').addEventListener('click', (e) => {
+    const href = $('shareWhatsAppSocial').getAttribute('href') || '';
+    if (href.startsWith('whatsapp://')) {
+      e.preventDefault();
+      window.location.href = href;
+    }
+  });
+
+  $('shareTelegramSocial').addEventListener('click', (e) => {
+    const href = $('shareTelegramSocial').getAttribute('href') || '';
+    if (href.startsWith('tg://')) {
+      e.preventDefault();
+      window.location.href = href;
+    }
+  });
 
   async function copyShareLinkToClipboard() {
     const shareUrl = getPublicShareUrl();
