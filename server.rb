@@ -9,6 +9,8 @@ require 'openssl'
 require 'base64'
 require 'fileutils'
 require 'time'
+require 'zlib'
+require 'stringio'
 
 ROOT_DIR    = File.expand_path(__dir__)
 PUBLIC_DIR  = File.join(ROOT_DIR, 'public')
@@ -346,6 +348,23 @@ def sanitize_filename(name)
   base.gsub(/[^a-zA-Z0-9._-]/, '_')[0, 80]
 end
 
+def send_body_with_gzip(req, res, bytes, compressible)
+  if compressible && req['Accept-Encoding'].to_s.include?('gzip') && bytes.bytesize > 512
+    io = StringIO.new
+    gz = Zlib::GzipWriter.new(io)
+    gz.write(bytes)
+    gz.close
+    compressed = io.string
+    res['Content-Encoding'] = 'gzip'
+    res['Vary'] = 'Accept-Encoding'
+    res['Content-Length'] = compressed.bytesize.to_s
+    res.body = compressed
+  else
+    res['Content-Length'] = bytes.bytesize.to_s
+    res.body = bytes
+  end
+end
+
 def serve_static_file(req, res, base_dir, rel_path)
   clean = rel_path.to_s.sub(%r{\A/+}, '')
   clean = 'index.html' if clean.empty?
@@ -365,10 +384,15 @@ def serve_static_file(req, res, base_dir, rel_path)
 
   ext = File.extname(full_path).delete('.').downcase
   mime = WEBrick::HTTPUtils::DefaultMimeTypes[ext] || 'application/octet-stream'
+  text_asset = %w[html css js svg json txt webmanifest].include?(ext)
   mime = "#{mime}; charset=utf-8" if %w[html css js svg json txt].include?(ext)
   size = File.size(full_path)
   res['Content-Type'] = mime
-  res['Cache-Control'] = 'no-cache, must-revalidate' if %w[html css js webmanifest].include?(ext)
+  if %w[svg].include?(ext) || (%w[css js].include?(ext) && req.query_string.to_s.include?('v='))
+    res['Cache-Control'] = 'public, max-age=86400'
+  elsif %w[html css js webmanifest].include?(ext)
+    res['Cache-Control'] = 'no-cache, must-revalidate'
+  end
   res['Accept-Ranges'] = 'bytes'
 
   range = req['Range']
@@ -386,8 +410,7 @@ def serve_static_file(req, res, base_dir, rel_path)
   end
 
   res.status = 200
-  res['Content-Length'] = size.to_s
-  res.body = File.binread(full_path)
+  send_body_with_gzip(req, res, File.binread(full_path), text_asset)
 end
 
 port = Integer(ENV['PORT'] || 8080)
@@ -397,6 +420,12 @@ server = WEBrick::HTTPServer.new(
   AccessLog: [],
   Logger: WEBrick::Log.new($stdout, WEBrick::Log::INFO)
 )
+
+server.mount_proc('/health') do |_req, res|
+  res.status = 200
+  res['Content-Type'] = 'application/json; charset=utf-8'
+  res.body = '{"ok":true}'
+end
 
 # Serve static frontend without sendfile
 server.mount_proc('/') do |req, res|
