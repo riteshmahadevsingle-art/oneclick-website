@@ -2004,3 +2004,99 @@ textarea:focus {
   transform: translateY(-2px);
   filter: brightness(1.06);
 }
+
+/* Client Photo Delivery Section (Directly below Start Booking) */
+.client-photos-section {
+  padding: 28px 0 42px;
+}
+
+.client-photo-portal-card {
+  border-top: 4px solid var(--navy);
+}
+
+.photo-portal-head h2 {
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  margin: 6px 0;
+}
+
+.photo-portal-head p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.photo-auth-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.photo-register-grid {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .photo-register-grid {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}
+
+.client-albums-list {
+  display: grid;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.client-album-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.album-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.album-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.client-photos-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+}
+
+.client-photo-tile {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 14px rgba(20, 33, 61, 0.07);
+}
+
+.client-photo-tile img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+
+.client-photo-tile-foot {
+  padding: 8px;
+}

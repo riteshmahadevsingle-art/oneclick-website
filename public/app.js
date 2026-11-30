@@ -521,10 +521,17 @@
     });
   }
 
-  function renderClientPortal(mobile, inquiries) {
-    $('clientPortalMobile').textContent = `+91 ${mobile}`;
+  function renderClientPortal(mobile, inquiries, albums = [], name = '') {
+    const displayLabel = name ? `${name} (+91 ${mobile})` : `+91 ${mobile}`;
+    $('clientPortalMobile').textContent = displayLabel;
     $('clientPortalBox').classList.remove('hidden');
     if (!$('inqMobile').value) $('inqMobile').value = mobile;
+
+    // Also unlock Photo Delivery Gallery right below Start Booking
+    $('photoPortalAuthBox').classList.add('hidden');
+    $('photoPortalGalleryBox').classList.remove('hidden');
+    $('photoPortalIdentity').textContent = displayLabel;
+    renderClientAlbums(albums);
 
     if (!inquiries || inquiries.length === 0) {
       $('clientInquiriesList').innerHTML = `<p class="hint-text">No bookings found for this number yet. Submit a new booking above!</p>`;
@@ -563,6 +570,105 @@
       .join('');
   }
 
+  function renderClientAlbums(albums) {
+    if (!albums || albums.length === 0) {
+      $('clientAlbumsContainer').innerHTML = `
+        <div class="client-album-box">
+          <p class="hint-text">Your mobile number is registered and verified! Once our studio uploads your shoot photos, they will appear right here for 1-click download.</p>
+        </div>
+      `;
+      return;
+    }
+
+    $('clientAlbumsContainer').innerHTML = albums
+      .map((alb) => {
+        const photos = alb.photos || [];
+        const hasGoogle = Boolean(alb.googleLink);
+        return `
+          <div class="client-album-box">
+            <div class="album-top-bar">
+              <div>
+                <h4>${escapeHtml(alb.albumTitle)}</h4>
+                <span class="hint-text">${photos.length} Photo(s) Ready</span>
+              </div>
+              <div class="album-top-actions">
+                ${
+                  hasGoogle
+                    ? `<a href="${escapeHtml(alb.googleLink)}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">☁️ 1-Click Google Download</a>`
+                    : ''
+                }
+                ${
+                  photos.length > 0
+                    ? `<button type="button" class="btn btn-gold btn-sm download-all-album-btn" data-album-id="${escapeHtml(alb.id)}">⬇️ Download All (${photos.length})</button>`
+                    : ''
+                }
+              </div>
+            </div>
+            ${
+              photos.length > 0
+                ? `<div class="client-photos-grid">
+                    ${photos
+                      .map((p) => {
+                        const dlUrl = `/api/client/photos/${encodeURIComponent(p.id)}/download?token=${encodeURIComponent(state.clientToken)}`;
+                        return `
+                          <div class="client-photo-tile">
+                            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.filename)}" class="client-photo-preview" data-url="${escapeHtml(p.url)}" data-title="${escapeHtml(alb.albumTitle)}" loading="lazy" />
+                            <div class="client-photo-tile-foot">
+                              <a href="${dlUrl}" download="${escapeHtml(p.filename)}" class="btn btn-outline-gold btn-xs btn-block">⬇️ 1-Click Download</a>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+                : `<p class="hint-text">Use the Google Download button above to download your full-resolution album in 1 click.</p>`
+            }
+          </div>
+        `;
+      })
+      .join('');
+
+    document.querySelectorAll('.client-photo-preview').forEach((img) => {
+      img.addEventListener('click', () => {
+        $('lightboxTitle').textContent = img.getAttribute('data-title') || 'Your Photo';
+        $('lightboxDesc').textContent = '';
+        $('lightboxMedia').innerHTML = `<img src="${escapeHtml(img.getAttribute('data-url'))}" alt="Client photo" />`;
+        $('lightboxModal').classList.remove('hidden');
+      });
+    });
+
+    document.querySelectorAll('.download-all-album-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const box = btn.closest('.client-album-box');
+        const links = Array.from(box.querySelectorAll('.client-photo-tile-foot a'));
+        links.forEach((a, idx) => {
+          setTimeout(() => {
+            const tmp = document.createElement('a');
+            tmp.href = a.href;
+            tmp.download = a.getAttribute('download') || `photo-${idx + 1}.jpg`;
+            document.body.appendChild(tmp);
+            tmp.click();
+            tmp.remove();
+          }, idx * 280);
+        });
+        showToast(`Downloading ${links.length} photo(s) in 1 click!`);
+      });
+    });
+  }
+
+  function logoutClientSession() {
+    state.clientToken = '';
+    state.clientMobile = '';
+    localStorage.removeItem('onefilm_client_token');
+    localStorage.removeItem('onefilm_client_mobile');
+    $('clientPortalBox').classList.add('hidden');
+    $('loginMobileInput').value = '';
+    $('photoPortalGalleryBox').classList.add('hidden');
+    $('photoPortalAuthBox').classList.remove('hidden');
+    $('photoLoginMobile').value = '';
+    showToast('Switched client number.');
+  }
+
   async function restoreClientSession() {
     if (!state.clientToken) return;
     try {
@@ -570,12 +676,70 @@
         headers: { Authorization: `Bearer ${state.clientToken}` }
       });
       state.clientMobile = data.mobile;
-      renderClientPortal(data.mobile, data.inquiries);
+      renderClientPortal(data.mobile, data.inquiries, data.clientAlbums || [], data.name || '');
     } catch {
       state.clientToken = '';
       localStorage.removeItem('onefilm_client_token');
     }
   }
+
+  // Photo Portal Auth Tabs (Login / Register)
+  $('photoAuthTabs').querySelectorAll('.tab-btn').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      $('photoAuthTabs').querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      tab.classList.add('active');
+      const mode = tab.getAttribute('data-patab');
+      $('photoLoginForm').classList.toggle('hidden', mode !== 'login');
+      $('photoRegisterForm').classList.toggle('hidden', mode !== 'register');
+    });
+  });
+
+  async function handleClientMobileLogin(mobile) {
+    const data = await api('/client/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mobile })
+    });
+    state.clientToken = data.token;
+    state.clientMobile = data.mobile;
+    localStorage.setItem('onefilm_client_token', data.token);
+    localStorage.setItem('onefilm_client_mobile', data.mobile);
+    renderClientPortal(data.mobile, data.inquiries, data.clientAlbums || [], data.name || '');
+    showToast(`Welcome +91 ${data.mobile}!`);
+  }
+
+  $('photoLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await handleClientMobileLogin($('photoLoginMobile').value.trim());
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('photoRegisterForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const data = await api('/client/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: $('photoRegName').value.trim(),
+          mobile: $('photoRegMobile').value.trim()
+        })
+      });
+      state.clientToken = data.token;
+      state.clientMobile = data.mobile;
+      localStorage.setItem('onefilm_client_token', data.token);
+      localStorage.setItem('onefilm_client_mobile', data.mobile);
+      renderClientPortal(data.mobile, data.inquiries, data.clientAlbums || [], data.name || '');
+      showToast(`Registered & logged in as ${data.name}!`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('photoPortalLogoutBtn').addEventListener('click', logoutClientSession);
 
   // Wizard Step Navigation (1. Work -> 2. Date -> 3. Budget -> 4. Location)
   $('nextToStep2').addEventListener('click', () => {
@@ -641,33 +805,14 @@
   // Client Login Form (Mobile Only)
   $('clientLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const mobile = $('loginMobileInput').value.trim();
     try {
-      const data = await api('/client/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile })
-      });
-      state.clientToken = data.token;
-      state.clientMobile = data.mobile;
-      localStorage.setItem('onefilm_client_token', data.token);
-      localStorage.setItem('onefilm_client_mobile', data.mobile);
-      renderClientPortal(data.mobile, data.inquiries);
-      showToast(`Welcome +91 ${data.mobile}!`);
+      await handleClientMobileLogin($('loginMobileInput').value.trim());
     } catch (err) {
       showToast(err.message);
     }
   });
 
-  $('clientLogoutBtn').addEventListener('click', () => {
-    state.clientToken = '';
-    state.clientMobile = '';
-    localStorage.removeItem('onefilm_client_token');
-    localStorage.removeItem('onefilm_client_mobile');
-    $('clientPortalBox').classList.add('hidden');
-    $('loginMobileInput').value = '';
-    showToast('Client switched.');
-  });
+  $('clientLogoutBtn').addEventListener('click', logoutClientSession);
 
   $('navClientLoginBtn').addEventListener('click', () => {
     $('client-login').scrollIntoView({ behavior: 'smooth' });
@@ -904,6 +1049,7 @@
       $('adminDashboardView').classList.remove('hidden');
       $('adminLogoutBtn').classList.remove('hidden');
       renderAdminLeads();
+      renderAdminClientPhotos();
       renderAdminMedia();
       renderAdminSettings();
     } catch {
@@ -1125,6 +1271,118 @@
 
   $('leadSearchInput').addEventListener('input', renderAdminLeads);
   $('leadStatusFilter').addEventListener('change', renderAdminLeads);
+
+  function renderAdminClientPhotos() {
+    const albums = (state.adminData && state.adminData.clientAlbums) || [];
+    const clients = (state.adminData && state.adminData.clients) || [];
+    const inquiries = (state.adminData && state.adminData.inquiries) || [];
+    $('clientAlbumCountBadge').textContent = albums.length;
+
+    // Populate quick-pick client dropdown from registered clients + inquiries
+    const map = new Map();
+    clients.forEach((c) => map.set(c.mobile, c.name || `Client ${c.mobile.slice(-4)}`));
+    inquiries.forEach((i) => {
+      if (!map.has(i.mobile)) map.set(i.mobile, i.name || `Client ${i.mobile.slice(-4)}`);
+    });
+    const sel = $('cpSelectClient');
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">-- Select a client or enter mobile below --</option>` +
+      Array.from(map.entries())
+        .map(([mob, nm]) => `<option value="${escapeHtml(mob)}" data-name="${escapeHtml(nm)}">${escapeHtml(nm)} (+91 ${escapeHtml(mob)})</option>`)
+        .join('');
+    if (prev) sel.value = prev;
+
+    if (albums.length === 0) {
+      $('adminClientAlbumsList').innerHTML = `<p class="hint-text">No client albums delivered yet.</p>`;
+      return;
+    }
+
+    $('adminClientAlbumsList').innerHTML = albums
+      .map((alb) => {
+        const photos = alb.photos || [];
+        const notifyMsg = `Namaste ${alb.clientName}! Your shoot photos ("${alb.albumTitle}") are ready on Oneclick.com! Open ${getPublicShareUrl()}#client-photos and log in with your mobile number to download in 1 click.`;
+        return `
+          <div class="lead-card">
+            <div class="lead-top">
+              <div>
+                <strong>${escapeHtml(alb.albumTitle)}</strong> &bull;
+                <span>${escapeHtml(alb.clientName)} (+91 ${escapeHtml(alb.clientMobile)})</span>
+              </div>
+              <span class="status-pill">${photos.length} Photo(s)${alb.googleLink ? ' + Google Link' : ''}</span>
+            </div>
+            <div class="lead-actions">
+              <a href="${waLink(alb.clientMobile, notifyMsg)}" target="_blank" rel="noopener" class="btn btn-wa btn-sm direct-wa-link">💬 Notify Client on WhatsApp</a>
+              ${
+                alb.googleLink
+                  ? `<a href="${escapeHtml(alb.googleLink)}" target="_blank" rel="noopener" class="btn btn-outline-gold btn-sm">☁️ Open Google Link</a>`
+                  : ''
+              }
+              <button type="button" class="btn btn-danger btn-sm delete-client-album-btn" data-id="${escapeHtml(alb.id)}">Delete Album</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    attachDirectWaHandlers();
+
+    document.querySelectorAll('.delete-client-album-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await api(`/admin/client-photos/${btn.getAttribute('data-id')}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${state.adminToken}` }
+          });
+          await loadAdminDashboard();
+          await restoreClientSession();
+          showToast('Client album deleted.');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  }
+
+  $('cpSelectClient').addEventListener('change', () => {
+    const sel = $('cpSelectClient');
+    const opt = sel.options[sel.selectedIndex];
+    if (sel.value) {
+      $('cpMobile').value = sel.value;
+      $('cpName').value = opt.getAttribute('data-name') || '';
+    }
+  });
+
+  $('adminClientPhotoForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('clientMobile', $('cpMobile').value.trim());
+    formData.append('clientName', $('cpName').value.trim());
+    formData.append('albumTitle', $('cpTitle').value.trim());
+    formData.append('googleLink', $('cpGoogleLink').value.trim());
+
+    const files = Array.from($('cpFiles').files || []);
+    files.forEach((file, idx) => formData.append(`file_${idx}`, file));
+    formData.append('fileCount', String(files.length));
+
+    try {
+      $('cpUploadBtn').disabled = true;
+      $('cpUploadBtn').textContent = 'Uploading & Delivering...';
+      await api('/admin/client-photos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${state.adminToken}` },
+        body: formData
+      });
+      $('adminClientPhotoForm').reset();
+      await loadAdminDashboard();
+      await restoreClientSession();
+      showToast('Client photos delivered! Client can now log in & download in 1 click.');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      $('cpUploadBtn').disabled = false;
+      $('cpUploadBtn').textContent = '🚀 Upload & Deliver to Client';
+    }
+  });
 
   function renderAdminMedia() {
     const media = (state.adminData && state.adminData.portfolio) || [];
