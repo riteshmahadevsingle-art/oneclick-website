@@ -15,12 +15,14 @@ require 'stringio'
 ROOT_DIR    = File.expand_path(__dir__)
 PUBLIC_DIR  = File.join(ROOT_DIR, 'public')
 DATA_DIR    = File.join(ROOT_DIR, 'data')
-UPLOADS_DIR = File.join(ROOT_DIR, 'uploads')
-DB_PATH     = File.join(DATA_DIR, 'db.json')
+UPLOADS_DIR        = File.join(ROOT_DIR, 'uploads')
+CLIENT_UPLOADS_DIR = File.join(UPLOADS_DIR, 'clients')
+DB_PATH            = File.join(DATA_DIR, 'db.json')
 
 FileUtils.mkdir_p(PUBLIC_DIR)
 FileUtils.mkdir_p(DATA_DIR)
 FileUtils.mkdir_p(UPLOADS_DIR)
+FileUtils.mkdir_p(CLIENT_UPLOADS_DIR)
 
 DB_MUTEX = Mutex.new
 
@@ -348,6 +350,22 @@ def sanitize_filename(name)
   base.gsub(/[^a-zA-Z0-9._-]/, '_')[0, 80]
 end
 
+def google_direct_download_url(raw_url)
+  url = raw_url.to_s.strip
+  return '' if url.empty?
+  if url =~ %r{https?://drive\.google\.com/file/d/([^/?#]+)}i
+    return "https://drive.google.com/uc?export=download&id=#{Regexp.last_match(1)}"
+  end
+  if url =~ %r{https?://drive\.google\.com/open\?id=([^&#]+)}i
+    return "https://drive.google.com/uc?export=download&id=#{Regexp.last_match(1)}"
+  end
+  url
+end
+
+def client_albums_for(db, mobile)
+  (db['clientAlbums'] || []).select { |a| a['clientMobile'] == mobile }.reverse
+end
+
 def send_body_with_gzip(req, res, bytes, compressible)
   if compressible && req['Accept-Encoding'].to_s.include?('gzip') && bytes.bytesize > 512
     io = StringIO.new
@@ -479,7 +497,44 @@ api_handler = proc do |req, res|
         'portfolio' => db['portfolio'].reverse
       })
 
-    # 2. Client Login using ONLY Mobile Number
+    # 2. Client Register (Name + Mobile Number)
+    elsif method == 'POST' && path == '/client/register'
+      body = parse_json_body(req)
+      if body.nil?
+        json_response(res, 400, { 'error' => 'Invalid JSON' })
+      else
+        mobile = normalize_mobile(body['mobile'])
+        name   = body['name'].to_s.strip
+        unless valid_mobile?(mobile)
+          json_response(res, 400, { 'error' => 'Please enter a valid 10-digit mobile number.' })
+          next
+        end
+        db['clients'] ||= []
+        existing = db['clients'].find { |c| c['mobile'] == mobile }
+        if existing
+          existing['name'] = name unless name.empty?
+        else
+          existing = {
+            'id' => "CLI-#{SecureRandom.hex(3).upcase}",
+            'name' => name.empty? ? "Client #{mobile[-4, 4]}" : name,
+            'mobile' => mobile,
+            'createdAt' => Time.now.utc.iso8601
+          }
+          db['clients'] << existing
+        end
+        save_db(db)
+        token = sign_token({ 'role' => 'client', 'mobile' => mobile, 'exp' => Time.now.to_i + 86_400 * 30 }, settings['sessionSecret'])
+        client_inquiries = db['inquiries'].select { |inq| inq['mobile'] == mobile }.reverse
+        json_response(res, 200, {
+          'token' => token,
+          'mobile' => mobile,
+          'name' => existing['name'],
+          'inquiries' => client_inquiries,
+          'clientAlbums' => client_albums_for(db, mobile)
+        })
+      end
+
+    # 2b. Client Login using ONLY Mobile Number
     elsif method == 'POST' && path == '/client/login'
       body = parse_json_body(req)
       if body.nil?
@@ -490,25 +545,78 @@ api_handler = proc do |req, res|
           json_response(res, 400, { 'error' => 'Please enter a valid 10-digit mobile number.' })
           next
         end
+        db['clients'] ||= []
+        client_rec = db['clients'].find { |c| c['mobile'] == mobile }
         token = sign_token({ 'role' => 'client', 'mobile' => mobile, 'exp' => Time.now.to_i + 86_400 * 30 }, settings['sessionSecret'])
         client_inquiries = db['inquiries'].select { |inq| inq['mobile'] == mobile }.reverse
         json_response(res, 200, {
           'token' => token,
           'mobile' => mobile,
-          'inquiries' => client_inquiries
+          'name' => client_rec ? client_rec['name'] : '',
+          'inquiries' => client_inquiries,
+          'clientAlbums' => client_albums_for(db, mobile)
         })
       end
 
-    # 3. Client get own inquiries (with client token)
+    # 3. Client get own inquiries & delivered photos (with client token)
     elsif method == 'GET' && path == '/client/inquiries'
       payload = verify_token(extract_bearer_token(req), settings['sessionSecret'])
       if payload.nil? || payload['role'] != 'client'
         json_response(res, 401, { 'error' => 'Client login required' })
       else
         mobile = payload['mobile']
+        db['clients'] ||= []
+        client_rec = db['clients'].find { |c| c['mobile'] == mobile }
         client_inquiries = db['inquiries'].select { |inq| inq['mobile'] == mobile }.reverse
-        json_response(res, 200, { 'mobile' => mobile, 'inquiries' => client_inquiries })
+        json_response(res, 200, {
+          'mobile' => mobile,
+          'name' => client_rec ? client_rec['name'] : '',
+          'inquiries' => client_inquiries,
+          'clientAlbums' => client_albums_for(db, mobile)
+        })
       end
+
+    # 3b. Client 1-click photo file download (token via query param or Bearer)
+    elsif method == 'GET' && path =~ %r{\A/client/photos/([^/]+)/download\z}
+      photo_id = Regexp.last_match(1)
+      tok = req.query['token'].to_s.strip
+      tok = extract_bearer_token(req) if tok.empty?
+      payload = verify_token(tok, settings['sessionSecret'])
+      if payload.nil? || payload['role'] != 'client'
+        res.status = 401
+        res.body = 'Unauthorized'
+        next
+      end
+      mobile = payload['mobile']
+      found_photo = nil
+      (db['clientAlbums'] || []).each do |alb|
+        next unless alb['clientMobile'] == mobile
+        p_item = (alb['photos'] || []).find { |p| p['id'] == photo_id }
+        if p_item
+          found_photo = p_item
+          break
+        end
+      end
+      if found_photo.nil? || !found_photo['url'].to_s.start_with?('/uploads/clients/')
+        res.status = 404
+        res.body = 'Photo not found'
+        next
+      end
+      file_path = File.join(CLIENT_UPLOADS_DIR, File.basename(found_photo['url']))
+      unless File.file?(file_path)
+        res.status = 404
+        res.body = 'File missing'
+        next
+      end
+      ext = File.extname(file_path).delete('.').downcase
+      mime = WEBrick::HTTPUtils::DefaultMimeTypes[ext] || 'application/octet-stream'
+      dl_name = sanitize_filename(found_photo['filename'] || File.basename(file_path))
+      bytes = File.binread(file_path)
+      res.status = 200
+      res['Content-Type'] = mime
+      res['Content-Disposition'] = "attachment; filename=\"#{dl_name}\""
+      res['Content-Length'] = bytes.bytesize.to_s
+      res.body = bytes
 
     # 4. Submit Client Inquiry / Booking Form
     elsif method == 'POST' && path == '/inquiries'
@@ -616,9 +724,113 @@ api_handler = proc do |req, res|
           'inquiries' => db['inquiries'].reverse,
           'unreadCount' => unread_count,
           'portfolio' => db['portfolio'].reverse,
+          'clients' => (db['clients'] || []).reverse,
+          'clientAlbums' => (db['clientAlbums'] || []).reverse,
           'services' => db['services'],
           'parts' => db['parts']
         })
+
+      # Owner-only Upload Photos for a Specific Client Mobile Number (+ Optional Google Link)
+      elsif method == 'POST' && path == '/admin/client-photos'
+        content_type = req['Content-Type'].to_s
+        client_mobile = ''
+        client_name   = ''
+        album_title   = ''
+        google_link   = ''
+        uploaded_photos = []
+
+        if content_type.include?('multipart/form-data')
+          query = req.query
+          client_mobile = normalize_mobile(query['clientMobile'])
+          client_name   = query['clientName'].to_s.strip
+          album_title   = query['albumTitle'].to_s.strip
+          google_link   = query['googleLink'].to_s.strip
+          file_count    = [query['fileCount'].to_i, 30].min
+
+          file_count.times do |idx|
+            f_field = query["file_#{idx}"]
+            next unless f_field && f_field.respond_to?(:filename) && !f_field.filename.to_s.empty?
+            orig_name = sanitize_filename(f_field.filename)
+            ext = File.extname(orig_name).downcase
+            unless ALLOWED_PHOTO_EXTS.include?(ext)
+              json_response(res, 400, { 'error' => "Unsupported photo format (#{ext}). Allowed: JPG, PNG, WEBP, GIF." })
+              next
+            end
+            stored_name = "#{Time.now.to_i}-#{SecureRandom.hex(4)}-#{orig_name}"
+            dest_path = File.join(CLIENT_UPLOADS_DIR, stored_name)
+            File.binwrite(dest_path, f_field.to_s)
+            uploaded_photos << {
+              'id' => "CPH-#{SecureRandom.hex(4).upcase}",
+              'filename' => orig_name,
+              'url' => "/uploads/clients/#{stored_name}"
+            }
+          end
+          next if res.status == 400
+        else
+          body = parse_json_body(req)
+          if body.nil?
+            json_response(res, 400, { 'error' => 'Invalid upload payload' })
+            next
+          end
+          client_mobile = normalize_mobile(body['clientMobile'])
+          client_name   = body['clientName'].to_s.strip
+          album_title   = body['albumTitle'].to_s.strip
+          google_link   = body['googleLink'].to_s.strip
+        end
+
+        unless valid_mobile?(client_mobile)
+          json_response(res, 400, { 'error' => 'Please enter a valid 10-digit client mobile number.' })
+          next
+        end
+
+        direct_google = google_direct_download_url(google_link)
+        if uploaded_photos.empty? && direct_google.empty?
+          json_response(res, 400, { 'error' => 'Please upload at least one photo or paste a Google Drive / Google Photos link.' })
+          next
+        end
+
+        db['clientAlbums'] ||= []
+        album = {
+          'id' => "ALB-#{Time.now.strftime('%y%m%d')}-#{SecureRandom.hex(2).upcase}",
+          'clientMobile' => client_mobile,
+          'clientName' => client_name.empty? ? "Client #{client_mobile[-4, 4]}" : client_name,
+          'albumTitle' => album_title.empty? ? 'Your Shoot Photos' : album_title,
+          'googleLink' => direct_google,
+          'googleOriginalLink' => google_link,
+          'photos' => uploaded_photos,
+          'createdAt' => Time.now.utc.iso8601
+        }
+        db['clientAlbums'] << album
+
+        db['clients'] ||= []
+        unless db['clients'].any? { |c| c['mobile'] == client_mobile }
+          db['clients'] << {
+            'id' => "CLI-#{SecureRandom.hex(3).upcase}",
+            'name' => album['clientName'],
+            'mobile' => client_mobile,
+            'createdAt' => Time.now.utc.iso8601
+          }
+        end
+
+        save_db(db)
+        json_response(res, 201, { 'album' => album })
+
+      elsif method == 'DELETE' && path =~ %r{\A/admin/client-photos/([^/]+)\z}
+        album_id = Regexp.last_match(1)
+        db['clientAlbums'] ||= []
+        album = db['clientAlbums'].find { |a| a['id'] == album_id }
+        if album.nil?
+          json_response(res, 404, { 'error' => 'Client album not found' })
+          next
+        end
+        (album['photos'] || []).each do |p_item|
+          next unless p_item['url'].to_s.start_with?('/uploads/clients/')
+          file_path = File.join(CLIENT_UPLOADS_DIR, File.basename(p_item['url']))
+          File.delete(file_path) if File.exist?(file_path)
+        end
+        db['clientAlbums'].reject! { |a| a['id'] == album_id }
+        save_db(db)
+        json_response(res, 200, { 'deleted' => album_id })
 
       elsif method == 'GET' && path == '/admin/inbox-summary'
         unread = db['inquiries'].select { |i| i['isRead'] == false }
