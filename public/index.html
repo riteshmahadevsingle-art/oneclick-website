@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=9" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
 </head>
 <body>
   <!-- Trust & Privilege Top Bar -->
@@ -272,43 +272,32 @@
             <div>
               <span class="badge-gold">📸 Client Photo Delivery</span>
               <h2>Download Your Shoot Photos in <span class="gold">1 Click</span></h2>
-              <p>Register or log in with your mobile number to view your private album and download photos directly in 1 click (with Google Drive / Photos support).</p>
+              <p>Enter only your 10-digit mobile number to unlock photo folders (organized by Date &amp; Folder Name) and download in 1 click via Google or directly.</p>
             </div>
           </div>
 
-          <!-- Auth Tabs (Visible when logged out) -->
+          <!-- Mobile-Only Gate (Visible when logged out) -->
           <div id="photoPortalAuthBox">
-            <div class="photo-auth-tabs" id="photoAuthTabs">
-              <button type="button" class="tab-btn active" data-patab="login">🔑 Login with Mobile</button>
-              <button type="button" class="tab-btn" data-patab="register">✨ Register New Client</button>
-            </div>
-
             <form id="photoLoginForm" class="client-login-inline">
               <div class="phone-input-wrap" style="flex:1;">
                 <span class="country-prefix">+91</span>
                 <input type="tel" id="photoLoginMobile" maxlength="14" placeholder="Enter your 10-digit mobile number" required />
               </div>
-              <button type="submit" class="btn btn-gold">View &amp; Download Photos</button>
-            </form>
-
-            <form id="photoRegisterForm" class="photo-register-grid hidden">
-              <input type="text" id="photoRegName" placeholder="Your Full Name" required />
-              <div class="phone-input-wrap">
-                <span class="country-prefix">+91</span>
-                <input type="tel" id="photoRegMobile" maxlength="14" placeholder="10-digit mobile number" required />
-              </div>
-              <button type="submit" class="btn btn-gold">Register &amp; Open Gallery</button>
+              <button type="submit" class="btn btn-gold">Open Photo Folders</button>
             </form>
           </div>
 
-          <!-- Logged-in Client Photo Gallery -->
+          <!-- Logged-in Client Photo Folders -->
           <div id="photoPortalGalleryBox" class="hidden">
             <div class="portal-top">
               <div>
-                <span class="muted-label">Private Photo Gallery for</span>
+                <span class="muted-label">Unlocked Photo Folders for</span>
                 <strong id="photoPortalIdentity">+91 —</strong>
               </div>
               <button type="button" id="photoPortalLogoutBtn" class="btn btn-ghost btn-xs">Switch Number</button>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <input type="search" id="folderSearchInput" placeholder="Search folder by event name or date..." />
             </div>
             <div id="clientAlbumsContainer" class="client-albums-list"></div>
           </div>
@@ -534,7 +523,7 @@
             🔔 Inbox (<span id="unreadCountBadge">0</span> New / <span id="leadCountBadge">0</span>)
           </button>
           <button type="button" class="admin-tab" data-atab="clientphotos">
-            📸 Client Photos (<span id="clientAlbumCountBadge">0</span>)
+            📸 Photo Folders (<span id="clientAlbumCountBadge">0</span>)
           </button>
           <button type="button" class="admin-tab" data-atab="upload">Portfolio Upload</button>
           <button type="button" class="admin-tab" data-atab="settings">Meta Ads &amp; Services</button>
@@ -564,48 +553,35 @@
           <div id="adminLeadsList" class="admin-leads-list"></div>
         </div>
 
-        <!-- Tab 1b: Owner-Only Client Photo Delivery Upload -->
+        <!-- Tab 1b: Owner-Only Photo Folder Upload (Folder Date + Name Only) -->
         <div id="atab-clientphotos" class="admin-tab-pane hidden">
           <form id="adminClientPhotoForm" class="upload-form card-subpanel">
-            <h4>Upload &amp; Deliver Photos to a Client (Owner Only)</h4>
-            <div class="form-group">
-              <label for="cpSelectClient">Quick Pick Registered / Inquired Client (Optional)</label>
-              <select id="cpSelectClient">
-                <option value="">-- Select a client or enter mobile below --</option>
-              </select>
-            </div>
+            <h4>Create Photo Folder &amp; Upload Photos (Owner Only)</h4>
             <div class="form-row-2">
               <div class="form-group">
-                <label for="cpMobile">Client Mobile Number *</label>
-                <div class="phone-input-wrap">
-                  <span class="country-prefix">+91</span>
-                  <input type="tel" id="cpMobile" maxlength="14" placeholder="10-digit client mobile" required />
-                </div>
+                <label for="cpTitle">Folder Name *</label>
+                <input type="text" id="cpTitle" placeholder="e.g. Rahul &amp; Priya Wedding" required />
               </div>
               <div class="form-group">
-                <label for="cpName">Client Name</label>
-                <input type="text" id="cpName" placeholder="e.g. Rahul Sharma" />
+                <label for="cpDate">Event Date *</label>
+                <input type="date" id="cpDate" required />
               </div>
             </div>
             <div class="form-row-2">
               <div class="form-group">
-                <label for="cpTitle">Album / Event Title *</label>
-                <input type="text" id="cpTitle" placeholder="e.g. Wedding Ceremony Photos" required />
-              </div>
-              <div class="form-group">
-                <label for="cpFiles">Upload Client Photos (Multiple Allowed)</label>
+                <label for="cpFiles">Upload Photos (Multiple Allowed)</label>
                 <input type="file" id="cpFiles" multiple accept="image/*" />
               </div>
+              <div class="form-group">
+                <label for="cpGoogleLink">Google Drive / Google Photos Link (Optional)</label>
+                <input type="url" id="cpGoogleLink" placeholder="https://drive.google.com/... or https://photos.app.goo.gl/..." />
+              </div>
             </div>
-            <div class="form-group">
-              <label for="cpGoogleLink">Google Drive / Google Photos Album Link (Optional — for 1-Click Google Download)</label>
-              <input type="url" id="cpGoogleLink" placeholder="https://drive.google.com/... or https://photos.app.goo.gl/..." />
-            </div>
-            <button type="submit" class="btn btn-gold" id="cpUploadBtn">🚀 Upload &amp; Deliver to Client</button>
+            <button type="submit" class="btn btn-gold" id="cpUploadBtn">📁 Create Folder &amp; Upload Photos</button>
           </form>
 
           <div class="admin-media-section">
-            <h4>Delivered Client Albums</h4>
+            <h4>Uploaded Photo Folders (By Date &amp; Name)</h4>
             <div id="adminClientAlbumsList" class="admin-leads-list"></div>
           </div>
         </div>
@@ -757,6 +733,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/app.js?v=9"></script>
+  <script src="/app.js?v=10"></script>
 </body>
 </html>

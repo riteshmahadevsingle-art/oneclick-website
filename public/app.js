@@ -527,11 +527,12 @@
     $('clientPortalBox').classList.remove('hidden');
     if (!$('inqMobile').value) $('inqMobile').value = mobile;
 
-    // Also unlock Photo Delivery Gallery right below Start Booking
+    // Also unlock Photo Folders right below Start Booking
+    state.clientAlbums = albums || [];
     $('photoPortalAuthBox').classList.add('hidden');
     $('photoPortalGalleryBox').classList.remove('hidden');
     $('photoPortalIdentity').textContent = displayLabel;
-    renderClientAlbums(albums);
+    renderClientAlbums(state.clientAlbums);
 
     if (!inquiries || inquiries.length === 0) {
       $('clientInquiriesList').innerHTML = `<p class="hint-text">No bookings found for this number yet. Submit a new booking above!</p>`;
@@ -571,25 +572,37 @@
   }
 
   function renderClientAlbums(albums) {
+    const q = ($('folderSearchInput') ? $('folderSearchInput').value.trim().toLowerCase() : '');
+    const list = (albums || []).filter((alb) => {
+      if (!q) return true;
+      return `${alb.albumTitle || ''} ${alb.folderDate || ''}`.toLowerCase().includes(q);
+    });
+
     if (!albums || albums.length === 0) {
       $('clientAlbumsContainer').innerHTML = `
         <div class="client-album-box">
-          <p class="hint-text">Your mobile number is registered and verified! Once our studio uploads your shoot photos, they will appear right here for 1-click download.</p>
+          <p class="hint-text">Your mobile number is verified! Once our studio creates your event photo folder, it will appear right here by Date &amp; Folder Name for 1-click download.</p>
         </div>
       `;
       return;
     }
 
-    $('clientAlbumsContainer').innerHTML = albums
+    if (list.length === 0) {
+      $('clientAlbumsContainer').innerHTML = `<p class="hint-text">No matching folder found for "${escapeHtml(q)}".</p>`;
+      return;
+    }
+
+    $('clientAlbumsContainer').innerHTML = list
       .map((alb) => {
         const photos = alb.photos || [];
         const hasGoogle = Boolean(alb.googleLink);
+        const dateBadge = alb.folderDate ? `📅 ${escapeHtml(alb.folderDate)} &bull; ` : '';
         return `
           <div class="client-album-box">
             <div class="album-top-bar">
               <div>
-                <h4>${escapeHtml(alb.albumTitle)}</h4>
-                <span class="hint-text">${photos.length} Photo(s) Ready</span>
+                <h4>📁 ${escapeHtml(alb.albumTitle)}</h4>
+                <span class="hint-text">${dateBadge}${photos.length} Photo(s) Ready</span>
               </div>
               <div class="album-top-actions">
                 ${
@@ -683,16 +696,9 @@
     }
   }
 
-  // Photo Portal Auth Tabs (Login / Register)
-  $('photoAuthTabs').querySelectorAll('.tab-btn').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      $('photoAuthTabs').querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-      tab.classList.add('active');
-      const mode = tab.getAttribute('data-patab');
-      $('photoLoginForm').classList.toggle('hidden', mode !== 'login');
-      $('photoRegisterForm').classList.toggle('hidden', mode !== 'register');
-    });
-  });
+  if ($('folderSearchInput')) {
+    $('folderSearchInput').addEventListener('input', () => renderClientAlbums(state.clientAlbums || []));
+  }
 
   async function handleClientMobileLogin(mobile) {
     const data = await api('/client/login', {
@@ -712,28 +718,6 @@
     e.preventDefault();
     try {
       await handleClientMobileLogin($('photoLoginMobile').value.trim());
-    } catch (err) {
-      showToast(err.message);
-    }
-  });
-
-  $('photoRegisterForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      const data = await api('/client/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: $('photoRegName').value.trim(),
-          mobile: $('photoRegMobile').value.trim()
-        })
-      });
-      state.clientToken = data.token;
-      state.clientMobile = data.mobile;
-      localStorage.setItem('onefilm_client_token', data.token);
-      localStorage.setItem('onefilm_client_mobile', data.mobile);
-      renderClientPortal(data.mobile, data.inquiries, data.clientAlbums || [], data.name || '');
-      showToast(`Registered & logged in as ${data.name}!`);
     } catch (err) {
       showToast(err.message);
     }
@@ -1274,57 +1258,37 @@
 
   function renderAdminClientPhotos() {
     const albums = (state.adminData && state.adminData.clientAlbums) || [];
-    const clients = (state.adminData && state.adminData.clients) || [];
-    const inquiries = (state.adminData && state.adminData.inquiries) || [];
     $('clientAlbumCountBadge').textContent = albums.length;
 
-    // Populate quick-pick client dropdown from registered clients + inquiries
-    const map = new Map();
-    clients.forEach((c) => map.set(c.mobile, c.name || `Client ${c.mobile.slice(-4)}`));
-    inquiries.forEach((i) => {
-      if (!map.has(i.mobile)) map.set(i.mobile, i.name || `Client ${i.mobile.slice(-4)}`);
-    });
-    const sel = $('cpSelectClient');
-    const prev = sel.value;
-    sel.innerHTML = `<option value="">-- Select a client or enter mobile below --</option>` +
-      Array.from(map.entries())
-        .map(([mob, nm]) => `<option value="${escapeHtml(mob)}" data-name="${escapeHtml(nm)}">${escapeHtml(nm)} (+91 ${escapeHtml(mob)})</option>`)
-        .join('');
-    if (prev) sel.value = prev;
-
     if (albums.length === 0) {
-      $('adminClientAlbumsList').innerHTML = `<p class="hint-text">No client albums delivered yet.</p>`;
+      $('adminClientAlbumsList').innerHTML = `<p class="hint-text">No photo folders created yet.</p>`;
       return;
     }
 
     $('adminClientAlbumsList').innerHTML = albums
       .map((alb) => {
         const photos = alb.photos || [];
-        const notifyMsg = `Namaste ${alb.clientName}! Your shoot photos ("${alb.albumTitle}") are ready on Oneclick.com! Open ${getPublicShareUrl()}#client-photos and log in with your mobile number to download in 1 click.`;
         return `
           <div class="lead-card">
             <div class="lead-top">
               <div>
-                <strong>${escapeHtml(alb.albumTitle)}</strong> &bull;
-                <span>${escapeHtml(alb.clientName)} (+91 ${escapeHtml(alb.clientMobile)})</span>
+                <strong>📁 ${escapeHtml(alb.albumTitle)}</strong>
+                ${alb.folderDate ? `&bull; <span class="gold">📅 ${escapeHtml(alb.folderDate)}</span>` : ''}
               </div>
               <span class="status-pill">${photos.length} Photo(s)${alb.googleLink ? ' + Google Link' : ''}</span>
             </div>
             <div class="lead-actions">
-              <a href="${waLink(alb.clientMobile, notifyMsg)}" target="_blank" rel="noopener" class="btn btn-wa btn-sm direct-wa-link">💬 Notify Client on WhatsApp</a>
               ${
                 alb.googleLink
                   ? `<a href="${escapeHtml(alb.googleLink)}" target="_blank" rel="noopener" class="btn btn-outline-gold btn-sm">☁️ Open Google Link</a>`
                   : ''
               }
-              <button type="button" class="btn btn-danger btn-sm delete-client-album-btn" data-id="${escapeHtml(alb.id)}">Delete Album</button>
+              <button type="button" class="btn btn-danger btn-sm delete-client-album-btn" data-id="${escapeHtml(alb.id)}">Delete Folder</button>
             </div>
           </div>
         `;
       })
       .join('');
-
-    attachDirectWaHandlers();
 
     document.querySelectorAll('.delete-client-album-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -1335,7 +1299,7 @@
           });
           await loadAdminDashboard();
           await restoreClientSession();
-          showToast('Client album deleted.');
+          showToast('Photo folder deleted.');
         } catch (err) {
           showToast(err.message);
         }
@@ -1343,21 +1307,11 @@
     });
   }
 
-  $('cpSelectClient').addEventListener('change', () => {
-    const sel = $('cpSelectClient');
-    const opt = sel.options[sel.selectedIndex];
-    if (sel.value) {
-      $('cpMobile').value = sel.value;
-      $('cpName').value = opt.getAttribute('data-name') || '';
-    }
-  });
-
   $('adminClientPhotoForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData();
-    formData.append('clientMobile', $('cpMobile').value.trim());
-    formData.append('clientName', $('cpName').value.trim());
     formData.append('albumTitle', $('cpTitle').value.trim());
+    formData.append('folderDate', $('cpDate').value);
     formData.append('googleLink', $('cpGoogleLink').value.trim());
 
     const files = Array.from($('cpFiles').files || []);
@@ -1366,7 +1320,7 @@
 
     try {
       $('cpUploadBtn').disabled = true;
-      $('cpUploadBtn').textContent = 'Uploading & Delivering...';
+      $('cpUploadBtn').textContent = 'Creating Folder & Uploading...';
       await api('/admin/client-photos', {
         method: 'POST',
         headers: { Authorization: `Bearer ${state.adminToken}` },
@@ -1375,12 +1329,12 @@
       $('adminClientPhotoForm').reset();
       await loadAdminDashboard();
       await restoreClientSession();
-      showToast('Client photos delivered! Client can now log in & download in 1 click.');
+      showToast('Photo folder created! Clients can unlock & download using their mobile number.');
     } catch (err) {
       showToast(err.message);
     } finally {
       $('cpUploadBtn').disabled = false;
-      $('cpUploadBtn').textContent = '🚀 Upload & Deliver to Client';
+      $('cpUploadBtn').textContent = '📁 Create Folder & Upload Photos';
     }
   });
 
