@@ -362,8 +362,8 @@ def google_direct_download_url(raw_url)
   url
 end
 
-def client_albums_for(db, mobile)
-  (db['clientAlbums'] || []).select { |a| a['clientMobile'] == mobile }.reverse
+def client_albums_for(db, _mobile)
+  (db['clientAlbums'] || []).reverse
 end
 
 def send_body_with_gzip(req, res, bytes, compressible)
@@ -547,12 +547,25 @@ api_handler = proc do |req, res|
         end
         db['clients'] ||= []
         client_rec = db['clients'].find { |c| c['mobile'] == mobile }
+        if client_rec
+          client_rec['lastLoginAt'] = Time.now.utc.iso8601
+        else
+          client_rec = {
+            'id' => "CLI-#{SecureRandom.hex(3).upcase}",
+            'name' => '',
+            'mobile' => mobile,
+            'createdAt' => Time.now.utc.iso8601,
+            'lastLoginAt' => Time.now.utc.iso8601
+          }
+          db['clients'] << client_rec
+        end
+        save_db(db)
         token = sign_token({ 'role' => 'client', 'mobile' => mobile, 'exp' => Time.now.to_i + 86_400 * 30 }, settings['sessionSecret'])
         client_inquiries = db['inquiries'].select { |inq| inq['mobile'] == mobile }.reverse
         json_response(res, 200, {
           'token' => token,
           'mobile' => mobile,
-          'name' => client_rec ? client_rec['name'] : '',
+          'name' => client_rec['name'].to_s,
           'inquiries' => client_inquiries,
           'clientAlbums' => client_albums_for(db, mobile)
         })
@@ -587,10 +600,8 @@ api_handler = proc do |req, res|
         res.body = 'Unauthorized'
         next
       end
-      mobile = payload['mobile']
       found_photo = nil
       (db['clientAlbums'] || []).each do |alb|
-        next unless alb['clientMobile'] == mobile
         p_item = (alb['photos'] || []).find { |p| p['id'] == photo_id }
         if p_item
           found_photo = p_item
@@ -730,22 +741,20 @@ api_handler = proc do |req, res|
           'parts' => db['parts']
         })
 
-      # Owner-only Upload Photos for a Specific Client Mobile Number (+ Optional Google Link)
+      # Owner-only Upload Photo Folder by Date & Folder Name (NO client name/mobile needed!)
       elsif method == 'POST' && path == '/admin/client-photos'
         content_type = req['Content-Type'].to_s
-        client_mobile = ''
-        client_name   = ''
-        album_title   = ''
-        google_link   = ''
+        folder_date  = ''
+        album_title  = ''
+        google_link  = ''
         uploaded_photos = []
 
         if content_type.include?('multipart/form-data')
           query = req.query
-          client_mobile = normalize_mobile(query['clientMobile'])
-          client_name   = query['clientName'].to_s.strip
-          album_title   = query['albumTitle'].to_s.strip
-          google_link   = query['googleLink'].to_s.strip
-          file_count    = [query['fileCount'].to_i, 30].min
+          folder_date = query['folderDate'].to_s.strip
+          album_title = query['albumTitle'].to_s.strip
+          google_link = query['googleLink'].to_s.strip
+          file_count  = [query['fileCount'].to_i, 30].min
 
           file_count.times do |idx|
             f_field = query["file_#{idx}"]
@@ -772,14 +781,13 @@ api_handler = proc do |req, res|
             json_response(res, 400, { 'error' => 'Invalid upload payload' })
             next
           end
-          client_mobile = normalize_mobile(body['clientMobile'])
-          client_name   = body['clientName'].to_s.strip
-          album_title   = body['albumTitle'].to_s.strip
-          google_link   = body['googleLink'].to_s.strip
+          folder_date = body['folderDate'].to_s.strip
+          album_title = body['albumTitle'].to_s.strip
+          google_link = body['googleLink'].to_s.strip
         end
 
-        unless valid_mobile?(client_mobile)
-          json_response(res, 400, { 'error' => 'Please enter a valid 10-digit client mobile number.' })
+        if album_title.empty? || folder_date.empty?
+          json_response(res, 400, { 'error' => 'Please enter both Folder Name and Event Date.' })
           next
         end
 
@@ -792,25 +800,14 @@ api_handler = proc do |req, res|
         db['clientAlbums'] ||= []
         album = {
           'id' => "ALB-#{Time.now.strftime('%y%m%d')}-#{SecureRandom.hex(2).upcase}",
-          'clientMobile' => client_mobile,
-          'clientName' => client_name.empty? ? "Client #{client_mobile[-4, 4]}" : client_name,
-          'albumTitle' => album_title.empty? ? 'Your Shoot Photos' : album_title,
+          'folderDate' => folder_date,
+          'albumTitle' => album_title,
           'googleLink' => direct_google,
           'googleOriginalLink' => google_link,
           'photos' => uploaded_photos,
           'createdAt' => Time.now.utc.iso8601
         }
         db['clientAlbums'] << album
-
-        db['clients'] ||= []
-        unless db['clients'].any? { |c| c['mobile'] == client_mobile }
-          db['clients'] << {
-            'id' => "CLI-#{SecureRandom.hex(3).upcase}",
-            'name' => album['clientName'],
-            'mobile' => client_mobile,
-            'createdAt' => Time.now.utc.iso8601
-          }
-        end
 
         save_db(db)
         json_response(res, 201, { 'album' => album })
