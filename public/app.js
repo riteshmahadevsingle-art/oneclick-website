@@ -1721,7 +1721,33 @@
     }
   });
 
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    localStorage.setItem('oneclick_theme', isDark ? 'dark' : 'light');
+    const btn = $('themeToggleBtn');
+    if (btn) {
+      btn.innerHTML = isDark
+        ? '☀️ <span class="hide-xs">Light</span>'
+        : '🌙 <span class="hide-xs">Dark</span>';
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#0b0f19' : '#14213d');
+    }
+  }
+
+  if ($('themeToggleBtn')) {
+    $('themeToggleBtn').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      showToast(next === 'dark' ? 'Dark Mode Enabled 🌙' : 'Light Mode Enabled ☀️');
+    });
+  }
+
   // Init
+  applyTheme(localStorage.getItem('oneclick_theme') || 'light');
   populateDaySelect();
   captureUtm();
   loadBootstrap()

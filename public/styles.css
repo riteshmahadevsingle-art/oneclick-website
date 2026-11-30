@@ -2100,3 +2100,125 @@ textarea:focus {
 .client-photo-tile-foot {
   padding: 8px;
 }
+
+/* ================= DARK MODE & LIGHT MODE THEME ================= */
+[data-theme="dark"] {
+  --bg: #0b0f19;
+  --bg-alt: #121829;
+  --surface: #172034;
+  --surface-2: #1d2842;
+  --navy: #f5f2eb;
+  --navy-soft: #dce3f0;
+  --text: #eef2f8;
+  --text-muted: #a9b4c9;
+  --gold: #e5b842;
+  --gold-bright: #f7d774;
+  --gold-dim: rgba(229, 184, 66, 0.16);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-gold: rgba(229, 184, 66, 0.36);
+  --shadow-3d: 0 22px 48px -12px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 28px 60px -12px rgba(0, 0, 0, 0.65), 0 12px 24px -8px rgba(229, 184, 66, 0.22);
+}
+
+[data-theme="dark"] .trust-top-bar {
+  background: #070a12;
+  border-bottom: 1px solid var(--border);
+}
+
+[data-theme="dark"] .site-header {
+  background: rgba(11, 15, 25, 0.92);
+}
+
+[data-theme="dark"] .mobile-app-nav {
+  background: rgba(17, 24, 41, 0.96);
+  border-top: 1px solid var(--border);
+}
+
+[data-theme="dark"] .btn-gold,
+[data-theme="dark"] .wpill.active,
+[data-theme="dark"] .tab-btn.active,
+[data-theme="dark"] .chip.active,
+[data-theme="dark"] .preset-chip.active,
+[data-theme="dark"] .preset-chip:hover,
+[data-theme="dark"] .admin-tab.active,
+[data-theme="dark"] .tier-pick-btn.active,
+[data-theme="dark"] .sticky-btn.book {
+  background: linear-gradient(135deg, #d4a017, #f5d061);
+  color: #0b0f19;
+  border-color: #e5b842;
+}
+
+[data-theme="dark"] .booking-board-banner {
+  background: linear-gradient(135deg, #090d16, #1b2744);
+  border: 1px solid var(--border-gold);
+}
+
+[data-theme="dark"] .namaste-pill {
+  background: #1d2842;
+  color: #f7d774;
+  border: 1px solid var(--border-gold);
+}
+
+[data-theme="dark"] .pill-badge,
+[data-theme="dark"] .early-bird-banner,
+[data-theme="dark"] .service-turnaround,
+[data-theme="dark"] .status-pill,
+[data-theme="dark"] .offer-tag,
+[data-theme="dark"] .tier-popular-tag {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+[data-theme="dark"] .badge-gold {
+  background: rgba(229, 184, 66, 0.18);
+  color: #f7d774;
+}
+
+[data-theme="dark"] .btn-outline-gold,
+[data-theme="dark"] .btn-outline-light,
+[data-theme="dark"] .trust-pill,
+[data-theme="dark"] .trust-item,
+[data-theme="dark"] .tab-btn,
+[data-theme="dark"] .chip,
+[data-theme="dark"] .tier-pick-btn,
+[data-theme="dark"] .client-photo-tile,
+[data-theme="dark"] .admin-dialog,
+[data-theme="dark"] .share-dialog,
+[data-theme="dark"] .lightbox-content,
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="tel"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="url"],
+[data-theme="dark"] input[type="search"],
+[data-theme="dark"] select,
+[data-theme="dark"] textarea,
+[data-theme="dark"] .phone-input-wrap {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .tier-card.tier-gold {
+  background: linear-gradient(180deg, rgba(229, 184, 66, 0.12), var(--surface));
+}
+
+[data-theme="dark"] .tier-card.tier-diamond {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), var(--surface));
+}
+
+[data-theme="dark"] .svc-overview-card.active-svc {
+  background: linear-gradient(180deg, rgba(229, 184, 66, 0.12), var(--surface));
+}
+
+[data-theme="dark"] .btn-call {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+[data-theme="dark"] .toast {
+  background: #1d2842;
+  color: #fff;
+}

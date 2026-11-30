@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="stylesheet" href="/styles.css?v=11" />
 </head>
 <body>
   <!-- Trust & Privilege Top Bar -->
@@ -61,6 +61,7 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="themeToggleBtn" aria-label="Toggle Dark or Light Mode">🌙 <span class="hide-xs">Dark</span></button>
         <button type="button" class="btn btn-ghost btn-sm" id="navClientLoginBtn"><span class="hide-xs">Client </span>Login</button>
         <button type="button" class="btn btn-outline-gold btn-sm" id="openAdminBtn">
           🔔 <span class="hide-xs">Owner </span>Inbox <span id="headerUnreadBadge" class="unread-count-pill hidden">0</span>
@@ -732,6 +733,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/app.js?v=10"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>
